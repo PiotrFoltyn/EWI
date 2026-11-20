@@ -63,6 +63,12 @@ export interface FixturesEwi {
    */
   zgloszeniaDoWycofania: string[];
   /**
+   * Adresy zgłoszeń Użytkownika podstawowego, które w teście mógł przejąć Administrator. Po teście Administrator
+   * zwraca przejęte do poprawy, a zgłaszający (Użytkownik podstawowy) je wycofuje – niezależnie od roli pliku spec.
+   * Zgłoszeń zaakceptowanych i zakończonych nie da się już zamknąć – zostają.
+   */
+  zgloszeniaDoZamkniecia: string[];
+  /**
    * Otwiera dashboard w osobnym kontekście przeglądarki z sesją podanej roli (testy uprawnień i wieloosobowe).
    * Konteksty są zamykane po teście.
    * @returns funkcja zwracająca załadowany dashboard zalogowanej roli
@@ -202,6 +208,12 @@ export const test = base.extend<FixturesEwi, OpcjeEwi & FixturesWorkeraEwi>({
     async ({ page }, use) => {
       const adresy: string[] = [];
       await use(adresy);
+      // Test walidacji, który skończył się na podglądzie zgłoszenia (formularz przepuścił błędne dane – defekt),
+      // też zostawiłby otwarte zgłoszenie – wycofujemy je razem z zarejestrowanymi.
+      const biezacy = page.url();
+      if (/RequestId=[1-9]\d*/.test(biezacy) && !adresy.includes(biezacy)) {
+        adresy.push(biezacy);
+      }
       for (const adres of adresy) {
         await page.goto(adres);
         const podglad = new PodgladZgloszeniaPage(page);
@@ -212,6 +224,34 @@ export const test = base.extend<FixturesEwi, OpcjeEwi & FixturesWorkeraEwi>({
       }
     },
     { title: 'wycofanie zgłoszeń z testu' },
+  ],
+
+  zgloszeniaDoZamkniecia: [
+    async ({ browser, sesjaInnejRoli }, use, testInfo) => {
+      const adresy: string[] = [];
+      await use(adresy);
+      for (const adres of adresy) {
+        // Przejętego zgłoszenia zgłaszający nie wycofa – Administrator najpierw zwraca je do poprawy.
+        for (const rola of [Rola.Administrator, Rola.UzytkownikPodstawowy]) {
+          const kontekst = await browser.newContext(opcjeKontekstu(testInfo, await sesjaInnejRoli(rola)));
+          try {
+            const page = await kontekst.newPage();
+            await page.goto(adres);
+            const podglad = new PodgladZgloszeniaPage(page);
+            await podglad.expectLoaded();
+            if (rola === Rola.Administrator && (await podglad.przyciskZwrocDoPoprawy.isVisible())) {
+              await podglad.zwrocDoPoprawy(KOMENTARZ_WYCOFANIA);
+            }
+            if (rola === Rola.UzytkownikPodstawowy && (await podglad.przyciskWycofaj.isVisible())) {
+              await podglad.wycofaj(KOMENTARZ_WYCOFANIA);
+            }
+          } finally {
+            await kontekst.close();
+          }
+        }
+      }
+    },
+    { title: 'zamknięcie przejętych zgłoszeń z testu' },
   ],
 });
 

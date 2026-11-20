@@ -21,7 +21,7 @@ Stos: `@playwright/test` + TypeScript (strict, CommonJS), ESLint, Prettier.
 
 ## Struktura
 
-- `src/pages` – Page Objecty (`BasePage`, `LoginPage`, `DashboardPage`, `RejestrJednostekPage`, `KartaJednostkiPage`, `ZarzadzaniePage`, `RaportyPage`, `ZgloszeniePage`, `PodgladZgloszeniaPage`)
+- `src/pages` – Page Objecty (`BasePage`, `LoginPage`, `DashboardPage`, `RejestrJednostekPage`, `KartaJednostkiPage`, `ZarzadzaniePage`, `ImportJednostekPage`, `RaportImportuPage`, `RaportyPage`, `ZgloszeniePage`, `PodgladZgloszeniaPage`)
 - `src/components` – `MenuGlowne`, `TabelaJednostek`, `PanelFiltrow`, `SlownikComponent`, `KalendarzComponent`
 - `src/fixtures` – `test` z opcją `rola`, logowaniem, `dashboardPage` i `zgloszeniaDoWycofania` (sprzątanie zgłoszeń po teście)
 - `src/data/builders` – unikalne dane (data i godzina) tworzonych rekordów; `src/data/json` – dane stałe scenariuszy; `src/data/types` – ich interfejsy; `src/data/tagi.ts` – tagi

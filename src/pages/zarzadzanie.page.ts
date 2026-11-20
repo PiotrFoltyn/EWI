@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { type Slownik, SlownikComponent } from '../components/slownik.component';
 import { BasePage } from './base.page';
+import { ImportJednostekPage } from './import-jednostek.page';
 
 /** Adres panelu Zarządzanie (pisownia jak w aplikacji). */
 export const ADRES_ZARZADZANIA = 'Managment';
@@ -27,6 +28,17 @@ export class ZarzadzaniePage extends BasePage {
     await expect(this.page).toHaveTitle('Zarządzanie');
     await this.poPrzejsciuEkranu();
     await expect(this.zakladkaSlowniki).toBeVisible();
+  }
+
+  /**
+   * Otwiera zakładkę „Import jednostek” (nowy import i historia importów).
+   * @returns załadowana zakładka importu
+   */
+  async otworzImport(): Promise<ImportJednostekPage> {
+    await this.zakladkaImport.click();
+    const importJednostek = new ImportJednostekPage(this.page);
+    await importJednostek.expectLoaded();
+    return importJednostek;
   }
 
   /**

@@ -26,6 +26,15 @@ export function dataIso(data: Date): string {
 }
 
 /**
+ * Data w formacie „DD.MM.RRRR” (format list zgłoszeń na dashboardzie).
+ * @param data - data
+ * @returns tekst daty
+ */
+export function dataPl(data: Date): string {
+  return `${String(data.getDate()).padStart(2, '0')}.${String(data.getMonth() + 1).padStart(2, '0')}.${data.getFullYear()}`;
+}
+
+/**
  * Pole daty z kalendarzem OutSystems UI. Pole tekstowe jest tylko do odczytu – datę wybiera się w oknie „Kalendarz”,
  * w którym dni są przyciskami z pełną nazwą (np. „Wtorek, 17 Listopad, 2026”), a miesiące zmieniają przyciski
  * „Poprzedni miesiąc” / „Następny miesiąc”.

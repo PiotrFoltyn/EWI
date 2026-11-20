@@ -1,0 +1,16 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "typJednostkiJt": "Jednostka techniczna",
+  "dniDoZmiany": 1,
+  "dniDoLikwidacji": 30,
+  "komentarzZwrotu": "Zwrot w teście automatycznym",
+  "czasObslugiNieprzejetego": "–",
+  "czasObslugiPrzejetegoDzis": "0",
+  "tc130": {
+    "status": "Zarejestrowane",
+    "rodzaj": "Likwidacja"
+  }
+}

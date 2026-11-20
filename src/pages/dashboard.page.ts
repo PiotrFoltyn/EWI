@@ -4,13 +4,30 @@ import { BasePage } from './base.page';
 import { RaportyPage } from './raporty.page';
 import { RejestrJednostekPage } from './rejestr-jednostek.page';
 import { ZarzadzaniePage } from './zarzadzanie.page';
-import { ZgloszeniePage } from './zgloszenie.page';
+import type { UstawieniaFiltrow } from '../components/panel-filtrow.component';
+import { EtykietaPola } from './karta-jednostki.page';
+import type { PodgladZgloszeniaPage } from './podglad-zgloszenia.page';
+import { PoleZmiany, type RodzajZgloszenia, ZgloszeniePage } from './zgloszenie.page';
 
 /** Kafelki-linki zgłoszeń na dashboardzie – kliknięcie filtruje kolejkę „Zgłoszenia do obsługi”. */
 export enum KafelekZgloszen {
   DoPrzejecia = 'Do przejęcia',
   WRealizacji = 'W realizacji',
   CzekaNaSap = 'Czeka na SAP',
+}
+
+/** Kolumny siatek zgłoszeń dashboardu („Zgłoszenia do obsługi”, „Moje zgłoszenia”). */
+export enum KolumnaKolejki {
+  Status = 0,
+  NazwaPelna = 1,
+  NazwaKrotka = 2,
+  RodzajZgloszenia = 3,
+  TypJednostki = 4,
+  Zglaszajacy = 5,
+  CzasObslugi = 6,
+  DataZgloszenia = 7,
+  DataObowiazywania = 8,
+  Akcja = 9,
 }
 
 /** Kafelki informacyjne o jednostkach (bez akcji) – licznik i opis pomocniczy. */
@@ -28,6 +45,95 @@ export class DashboardPage extends BasePage {
   /** Powitanie „Dzień dobry, <login>” z opisem ekranu. */
   get powitanie(): Locator {
     return this.page.getByRole('main').getByText(/^Dzień dobry,/);
+  }
+
+  /**
+   * Login zalogowanego użytkownika z powitania „Dzień dobry, <login>” – do porównań z kolumnami „Zgłaszający”
+   * i „Obsługuje” (bez czytania `.env`).
+   * @returns login użytkownika
+   */
+  async zalogowanyLogin(): Promise<string> {
+    const tekst = await this.powitanie.innerText();
+    const dopasowanie = /^Dzień dobry,\s*(\S+)/.exec(tekst);
+    if (!dopasowanie?.[1]) {
+      throw new Error(`Brak loginu w powitaniu: ${tekst}`);
+    }
+    return dopasowanie[1];
+  }
+
+  /**
+   * Wiersz kolejki „Zgłoszenia do obsługi” zawierający tekst (np. unikalną nową nazwę ze zgłoszenia).
+   * @param tekst - tekst identyfikujący zgłoszenie
+   * @returns lokator wiersza
+   */
+  wierszKolejki(tekst: string): Locator {
+    return this.wierszeKolejki.filter({ hasText: tekst });
+  }
+
+  /**
+   * Komórka kolumny w wierszu kolejki (komórki nie mają nazw dostępności – pozycja kolumny).
+   * @param wiersz - wiersz z `wierszKolejki`
+   * @param kolumna - kolumna z `KolumnaKolejki`
+   * @returns lokator komórki
+   */
+  komorkaKolejki(wiersz: Locator, kolumna: KolumnaKolejki): Locator {
+    return wiersz.getByRole('gridcell').nth(kolumna);
+  }
+
+  /**
+   * Przejmuje zgłoszenie akcją „Przejmij” w wierszu kolejki; czeka, aż akcja zniknie z wiersza
+   * (wiersz przechodzi w „W realizacji” albo aplikacja otwiera podgląd).
+   * @param wiersz - wiersz z `wierszKolejki`
+   */
+  async przejmijZKolejki(wiersz: Locator): Promise<void> {
+    const przejmij = wiersz.getByRole('link', { name: 'Przejmij', exact: true });
+    await przejmij.click();
+    await expect(przejmij).toHaveCount(0);
+  }
+
+  /**
+   * Ustawia filtry kolejki „Zgłoszenia do obsługi” (panel „Filtry”) i zatwierdza je „Zapisz zmiany”.
+   * @param filtry - status (lista wielokrotnego wyboru) i rodzaj zgłoszenia – tekst opcji jak w aplikacji
+   */
+  async filtrujKolejke(filtry: { status: string; rodzaj: string }): Promise<void> {
+    await this.sekcja('Zgłoszenia do obsługi').getByRole('link', { name: 'Filtry', exact: true }).click();
+    const panel = this.page.getByRole('complementary').filter({ visible: true });
+    const zapisz = panel.getByRole('button', { name: 'Zapisz zmiany' });
+    await expect(zapisz).toBeVisible();
+    // Listy panelu nie mają nazw dostępności – lista rodzaju to jedyna z opcją „Wybierz rodzaj zgłoszenia”.
+    await panel
+      .getByRole('combobox')
+      .filter({ has: this.page.getByRole('option', { name: 'Wybierz rodzaj zgłoszenia' }) })
+      .selectOption(filtry.rodzaj);
+    await panel.getByRole('combobox', { name: 'Select one or more options' }).click();
+    await this.page.getByRole('option', { name: filtry.status, exact: true }).filter({ visible: true }).click();
+    await zapisz.click();
+    await expect(zapisz).toBeHidden();
+  }
+
+  /**
+   * Zgłasza zmianę nazwy długiej pierwszej wolnej jednostki (Rejestr z filtrami → karta → „Zgłoś zmianę” → wysłanie).
+   * Przygotowanie zgłoszenia „Zarejestrowane” do scenariuszy obsługi i ograniczeń.
+   * @param filtry - filtry Rejestru (np. aktywna jednostka techniczna)
+   * @param nazwaDluga - nowa, unikalna nazwa długa (builder)
+   * @param uzasadnienie - uzasadnienie zgłoszenia (builder)
+   * @param dataOd - data „Zmiana obowiązuje od”
+   * @returns MPK jednostki, adres i podgląd wysłanego zgłoszenia
+   */
+  async zglosZmianeNazwyDlugiejWolnejJednostki(
+    filtry: UstawieniaFiltrow,
+    nazwaDluga: string,
+    uzasadnienie: string,
+    dataOd: Date,
+  ): Promise<{ mpk: string; podglad: PodgladZgloszeniaPage }> {
+    const rejestr = await this.otworzRejestrJednostek();
+    const karta = await rejestr.otworzKarteBezOtwartegoZgloszenia(filtry);
+    const mpk = (await karta.pole(EtykietaPola.MpkGlowny).innerText()).trim();
+    const formularz = await karta.zglosZmiane();
+    await formularz.zmien(PoleZmiany.NazwaDluga, nazwaDluga);
+    await formularz.kalendarz.ustaw(dataOd);
+    const podglad = await formularz.wyslij(uzasadnienie);
+    return { mpk, podglad };
   }
 
   /**
@@ -132,6 +238,39 @@ export class DashboardPage extends BasePage {
   /** Kafelek „Nowe zgłoszenie – jednostka techniczna +”. */
   get przyciskNoweZgloszenieJt(): Locator {
     return this.page.getByRole('main').getByRole('button', { name: /^Nowe zgłoszenie – jednostka techniczna/ });
+  }
+
+  /** Przycisk „+ Nowe zgłoszenie” (od 20.11.2026) – formularz z wyborem rodzaju: utworzenie, zmiana, likwidacja (P-70). */
+  get przyciskNoweZgloszenie(): Locator {
+    return this.page.getByRole('main').getByRole('button', { name: '+ Nowe zgłoszenie', exact: true });
+  }
+
+  /**
+   * Wiersz sekcji „Moje zgłoszenia” zawierający tekst (np. unikalną nową nazwę ze zgłoszenia).
+   * Kolumny: Status, Nazwa pełna, Nazwa krótka, Rodzaj zgł., Typ jedn., Zgłaszający, Czas obsługi, Data zgł., Data obow.
+   * @param tekst - tekst identyfikujący zgłoszenie
+   * @returns lokator wiersza
+   */
+  wierszMojegoZgloszenia(tekst: string): Locator {
+    return this.sekcja('Moje zgłoszenia')
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('gridcell') })
+      .filter({ hasText: tekst });
+  }
+
+  /**
+   * Otwiera formularz „Nowe zgłoszenie” (przycisk „+ Nowe zgłoszenie”) i wybiera rodzaj zgłoszenia.
+   * @param rodzaj - rodzaj zgłoszenia
+   * @returns załadowany formularz z wybranym rodzajem
+   */
+  async otworzNoweZgloszenie(rodzaj: RodzajZgloszenia): Promise<ZgloszeniePage> {
+    // Przycisk jest tylko na dashboardzie – test mógł wcześniej przejść na inny ekran.
+    await this.goto();
+    await this.przyciskNoweZgloszenie.click();
+    const formularz = new ZgloszeniePage(this.page);
+    await formularz.expectLoaded();
+    await formularz.wybierzRodzaj(rodzaj);
+    return formularz;
   }
 
   /** Wyszukiwarka kolejki „Zgłoszenia do obsługi” (fragment nazwy pełnej lub krótkiej). */

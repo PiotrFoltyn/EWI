@@ -297,6 +297,18 @@ export class KartaJednostkiPage extends BasePage {
     return formularz;
   }
 
+  /**
+   * Identyfikator jednostki w EWI z adresu karty (`UnitRegister?UnitId=<id>`) – do budowania adresów formularzy.
+   * @returns wartość parametru `UnitId`
+   */
+  identyfikatorJednostki(): string {
+    const id = new URL(this.page.url()).searchParams.get('UnitId');
+    if (!id) {
+      throw new Error(`Brak UnitId w adresie karty: ${this.page.url()}`);
+    }
+    return id;
+  }
+
   /** Wraca do listy wyników z zachowaniem wyszukiwania i filtrów. */
   async wrocDoWynikow(): Promise<void> {
     await this.linkWrocDoWynikow.click();

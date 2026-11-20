@@ -1,0 +1,67 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "filtryZlikwidowanejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Zlikwidowana"
+  },
+  "komunikatWyslania": "Zgłoszenie zostało wysłane.",
+  "komunikatBrakuUzasadnienia": "Podaj uzasadnienie zgłoszenia.",
+  "poleZmianyNazwyKrotkiej": "Nazwa skrócona",
+  "komunikatBrakuZmian": "Podaj co najmniej jedną zmianę.",
+  "komunikatyKoduPocztowego": ["Podaj kod pocztowy w formacie 00-000.", "Kod pocztowy musi mieć format 00-000."],
+  "komunikatBrakuWynikow": "Brak wyników.",
+  "dniDoZmiany": 1,
+  "poleWPodgladzie": {
+    "nazwaPelna": "Nazwa pełna",
+    "nazwaDluga": "Nazwa",
+    "adresUlicaINumer": "Adres siedziby – ulica, nr budynku i lokalu",
+    "adresKodIMiejscowosc": "Adres siedziby – kod pocztowy i miejscowość"
+  },
+  "tc72": {
+    "przedrostek": "ul.",
+    "miasto": "Warszawa",
+    "ulica": "Chmielna",
+    "nrBudynku": "89",
+    "kodPocztowy": "00-805"
+  },
+  "tc75": {
+    "nazwaPelna": "BMP Zespół Wsparcia Sprzedaży Produktów Kredytowych",
+    "kryteria": [
+      { "nazwa": "pełny MPK", "fraza": "Y6170000" },
+      { "nazwa": "PS", "fraza": "9267" },
+      { "nazwa": "O-ZSI", "fraza": "Y598" },
+      { "nazwa": "fragment nazwy pełnej", "fraza": "Wsparcia Sprzedaży" },
+      { "nazwa": "nazwa krótka", "fraza": "BMP ZWS" }
+    ],
+    "informacjaPodPolem": "Możesz zgłosić zmianę tylko jednostki technicznej."
+  },
+  "tc76": {
+    "mpkKoc": "Y2D10000"
+  },
+  "tc78": {
+    "limit": 40
+  },
+  "tc79": {
+    "limit": 20
+  },
+  "tc80": {
+    "nazwaZCudzyslowem": "Zespół \"testowy\"",
+    "komunikatCudzyslowu": "cudzysłów"
+  },
+  "tc81": {
+    "nazwaZeZnakamiSpecjalnymi": "Zespół ds. Łączności – Ćwiczenia & Żądania (2026)"
+  },
+  "tc85": {
+    "kodyNiezgodneZMaska": ["02515", "02-51A"]
+  },
+  "tc86": {
+    "plik": "zalacznik-testowy.pdf"
+  },
+  "tc87": {
+    "plik": "plik-niedozwolony.exe",
+    "fragmentKomunikatuFormatu": "format"
+  }
+}

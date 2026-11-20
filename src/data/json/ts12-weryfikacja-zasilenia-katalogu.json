@@ -1,0 +1,21 @@
+{
+  "plikTemat5013": "Temat 5013 - 27 10 2026_MPK_ALNOVA.xlsx",
+  "plikMpkDict": "MPK_DICT_2026-10-28.xlsx",
+  "statusZakonczonegoImportu": "Zakończony",
+  "tc65": {
+    "mpkWspolnych": 17350,
+    "mpkTylkoWTemat5013": 30,
+    "mpkAktywnychTylkoWMpkDict": 38,
+    "mpkZlikwidowanychZMpkDict": 24707
+  },
+  "tc66": {
+    "listaKontrolnaMpk": ["Y2D10000", "Y4D00300", "Y6170000", "A1710P03"],
+    "listaKontrolnaOzsi": ["Y370", "Y598", "Y821"]
+  },
+  "tc69": {
+    "mpkNadrzednej": "Y4D00300",
+    "mpkPodrzednychZPliku": ["Y0AD0000", "Y2D10000"]
+  },
+  "adresBrakuUprawnien": "InvalidPermissions",
+  "komunikatBrakuUprawnien": "You don't have permissions to view this screen."
+}

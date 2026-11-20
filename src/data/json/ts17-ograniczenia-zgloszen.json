@@ -1,0 +1,14 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "mpkKoc": "Y2D10000",
+  "dniDoZmiany": 1,
+  "dniDoLikwidacji": 30,
+  "komunikatOtwartegoZgloszenia": "Dla tej jednostki istnieje już otwarte zgłoszenie nr {numer}.",
+  "adresFormularzaZmiany": "Request?RequestId=0&PresetOrgUnitId={id}&UnitTypeCode=&PresetOperationCode=Change",
+  "adresBrakuUprawnien": "InvalidPermissions",
+  "komunikatBrakuUprawnien": "You don't have permissions to view this screen.",
+  "wzorzecAkcjiEdycji": "edytuj|zapisz|usuń|zmień dane"
+}

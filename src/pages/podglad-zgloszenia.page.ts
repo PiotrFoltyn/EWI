@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { escapujRegex } from '../utils/wzorce';
 import { BasePage } from './base.page';
 import { ZmianaDanychZgloszeniaPage } from './zmiana-danych-zgloszenia.page';
 
@@ -11,6 +12,7 @@ export enum StatusZgloszenia {
   Zakonczone = 'Zakończone',
   Wycofane = 'Wycofane',
   Odrzucone = 'Odrzucone',
+  ZwroconeDoPoprawy = 'Zwrócone do poprawy',
 }
 
 /**
@@ -28,10 +30,16 @@ export class PodgladZgloszeniaPage extends BasePage {
   readonly przyciskPrzejmij: Locator;
   readonly przyciskZaakceptuj: Locator;
   readonly przyciskPrzejdzDoZmianyDanych: Locator;
+  readonly przyciskZwrocDoPoprawy: Locator;
+  readonly przyciskOdrzuc: Locator;
+  /** Akcja zgłaszającego przy zgłoszeniu zwróconym do poprawy. */
+  readonly przyciskPopraw: Locator;
   /** Komunikat po akcji, np. „Zgłoszenie zostało wysłane.”, „Zgłoszenie wycofane.”. */
   readonly komunikat: Locator;
   /** Tabela „Historia zgłoszenia” (Data, Status, Zdarzenie, Komentarz, Osoba). */
   readonly historia: Locator;
+  /** Link „Pobierz” załącznika zgłoszenia (przy nazwie pliku w „Cel / podstawa”). */
+  readonly linkPobierzZalacznik: Locator;
 
   /**
    * @param page - strona z podglądem zgłoszenia
@@ -45,8 +53,12 @@ export class PodgladZgloszeniaPage extends BasePage {
     this.przyciskPrzejmij = main.getByRole('button', { name: 'Przejmij', exact: true });
     this.przyciskZaakceptuj = main.getByRole('button', { name: 'Zaakceptuj', exact: true });
     this.przyciskPrzejdzDoZmianyDanych = main.getByRole('button', { name: 'Przejdź do zmiany danych' });
+    this.przyciskZwrocDoPoprawy = main.getByRole('button', { name: 'Zwróć do poprawy' });
+    this.przyciskOdrzuc = main.getByRole('button', { name: 'Odrzuć', exact: true });
+    this.przyciskPopraw = main.getByRole('button', { name: /^Popraw/ });
     this.komunikat = page.locator('.feedback-message');
     this.historia = main.getByRole('grid').filter({ has: page.getByRole('columnheader', { name: 'Zdarzenie' }) });
+    this.linkPobierzZalacznik = main.getByRole('link', { name: /Pobierz$/ });
   }
 
   /** Podgląd jest gotowy, gdy adres zawiera numer zapisanego zgłoszenia i wczytały się dane zgłoszenia. */
@@ -80,6 +92,41 @@ export class PodgladZgloszeniaPage extends BasePage {
       .filter({ has: this.page.getByText(pole, { exact: true }) })
       .filter({ has: this.page.getByText(nowaWartosc, { exact: true }) })
       .last();
+  }
+
+  /**
+   * Pole „Obsługuje” sekcji „Dane zgłoszenia” z podanym loginem (np. „Obsługuje EWI_Admin (Ty) – od 2026-11-20”).
+   * Etykieta i wartość to osobne elementy, więc sprawdza się je wzorcem na treści podglądu (`daneZgloszenia`).
+   * @param login - login obsługującego administratora
+   * @returns wzorzec do `toContainText` na `daneZgloszenia`
+   */
+  wzorzecObslugujacego(login: string): RegExp {
+    return new RegExp(`Obsługuje\\s*${escapujRegex(login)}`);
+  }
+
+  /**
+   * Wiersze „Historii zgłoszenia” zawierające tekst (np. status, zdarzenie lub osobę).
+   * @param tekst - szukany tekst
+   * @returns lokator wierszy historii
+   */
+  wierszeHistorii(tekst: string): Locator {
+    return this.historia
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('gridcell') })
+      .filter({ hasText: tekst });
+  }
+
+  /**
+   * Zwraca przejęte zgłoszenie do poprawy (okno z komentarzem → „Zwróć”) i czeka na status „Zwrócone do poprawy”.
+   * @param komentarz - komentarz dla zgłaszającego
+   */
+  async zwrocDoPoprawy(komentarz: string): Promise<void> {
+    await this.przyciskZwrocDoPoprawy.click();
+    const okno = this.page.getByRole('dialog').filter({ visible: true });
+    await expect(okno).toBeVisible();
+    await okno.getByRole('textbox').first().fill(komentarz);
+    await okno.getByRole('button', { name: 'Zwróć', exact: true }).click();
+    await expect(this.status(StatusZgloszenia.ZwroconeDoPoprawy)).toBeVisible();
   }
 
   /**

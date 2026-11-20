@@ -253,7 +253,7 @@ test.describe(
           {
             type: 'uwaga',
             description:
-              'Pusta lista opcji jest też stanem przed wyszukaniem – test nie odróżnia wykluczenia od niewykonanego wyszukiwania. TODO: kontrola pozytywna (aktywna JT jest wyszukiwana).',
+              'Zakończenie wyszukiwania potwierdza komunikat „Brak wyników.” (od 20.11.2026; wcześniej pusta lista opcji nie odróżniała wykluczenia od niewykonanego wyszukiwania).',
           },
         ],
       },
@@ -270,6 +270,7 @@ test.describe(
         const opcje = await formularz.wyszukajJednostke(mpk);
 
         // Assert
+        await expect(formularz.brakWynikowWyszukiwania).toBeVisible();
         await expect(opcje).toHaveCount(0);
       },
     );
