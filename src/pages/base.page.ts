@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { MenuGlowne } from '../components/menu-glowne.component';
 
 /** Wspólna baza ekranów dostępnych po zalogowaniu. */
@@ -10,6 +10,14 @@ export abstract class BasePage {
    */
   constructor(readonly page: Page) {
     this.menu = new MenuGlowne(page);
+  }
+
+  /**
+   * Standardowy ekran OutSystems `InvalidPermissions` („You don't have permissions to view this screen.”) –
+   * informacja o braku uprawnień na dev (P-04, TS_09 / TC-46).
+   */
+  get komunikatBrakuUprawnien(): Locator {
+    return this.page.getByText("You don't have permissions to view this screen.");
   }
 
   /** Sprawdza, że ekran został w pełni załadowany. */

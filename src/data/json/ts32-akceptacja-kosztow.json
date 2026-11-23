@@ -1,0 +1,20 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "filtryJtKosztowej": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna",
+    "rodzajMpk": "W"
+  },
+  "dniDoLikwidacji": 30,
+  "komentarzOdrzucenia": "Koszty niezasadne – brak budżetu",
+  "tytulZgloszenOtwartych": "Zgłoszenia otwarte",
+  "statusAkceptacjiKosztow": "Akceptacja kosztów",
+  "typyNiewidoczneDlaAkceptujacego": ["KOC (departament/biuro)", "Pion"]
+}

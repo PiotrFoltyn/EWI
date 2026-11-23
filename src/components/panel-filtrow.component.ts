@@ -7,6 +7,11 @@ export interface UstawieniaFiltrow {
   region?: string;
   rodzajMpk?: string;
   pion?: string;
+  /**
+   * „Ilość wierszy na stronie” (np. „20”). TODO [ZAŁOŻENIE]: lista jak pozostałe filtry (DropdownSearch) i opcje
+   * jak w kolejce dashboardu (10 / 20 / 50) – niezweryfikowane w Rejestrze.
+   */
+  iloscWierszy?: string;
 }
 
 /** Nazwa filtra w panelu (klucz `UstawieniaFiltrow`). */
@@ -18,6 +23,7 @@ const ETYKIETY_FILTROW: Record<FiltrRejestru, string> = {
   region: 'Region',
   rodzajMpk: 'Rodzaj MPK',
   pion: 'Pion',
+  iloscWierszy: 'Ilość wierszy na stronie',
 };
 
 /**

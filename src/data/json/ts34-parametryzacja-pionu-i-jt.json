@@ -1,0 +1,25 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "typPion": "Pion",
+  "literaY": "Y",
+  "jo2Pionu": "03",
+  "jo2Statystyczny": "97",
+  "jo3": "00",
+  "psNadrzednejPionu": "0001",
+  "numerRozliczeniowyPionu": "10200003",
+  "opcjaRodzajuW": "W - Administracja",
+  "opcjaRodzajuH": "H - Pomocnicze MPK",
+  "kodRodzajuW": "W",
+  "kodRodzajuH": "H",
+  "numerRozliczeniowyJt": "10201068",
+  "etykietaNumeruRozliczeniowego": "Numer rozliczeniowy",
+  "statusAktywna": "Aktywna",
+  "rodzajHistoriiUtworzenie": "Utworzenie"
+}

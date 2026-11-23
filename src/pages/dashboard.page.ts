@@ -4,10 +4,11 @@ import { BasePage } from './base.page';
 import { RaportyPage } from './raporty.page';
 import { RejestrJednostekPage } from './rejestr-jednostek.page';
 import { ZarzadzaniePage } from './zarzadzanie.page';
+import { KalendarzComponent } from '../components/kalendarz.component';
 import type { UstawieniaFiltrow } from '../components/panel-filtrow.component';
 import { EtykietaPola } from './karta-jednostki.page';
-import type { PodgladZgloszeniaPage } from './podglad-zgloszenia.page';
-import { PoleZmiany, type RodzajZgloszenia, ZgloszeniePage } from './zgloszenie.page';
+import { PodgladZgloszeniaPage } from './podglad-zgloszenia.page';
+import { PoleZmiany, RodzajZgloszenia, ZgloszeniePage } from './zgloszenie.page';
 
 /** Kafelki-linki zgłoszeń na dashboardzie – kliknięcie filtruje kolejkę „Zgłoszenia do obsługi”. */
 export enum KafelekZgloszen {
@@ -28,6 +29,14 @@ export enum KolumnaKolejki {
   DataZgloszenia = 7,
   DataObowiazywania = 8,
   Akcja = 9,
+}
+
+/** Dane jednostki odczytane z karty przed zgłoszeniem likwidacji. */
+export interface DaneLikwidowanejJednostki {
+  mpk: string;
+  mpkStatystyczny: string;
+  nazwaPelna: string;
+  nazwaDluga: string;
 }
 
 /** Kafelki informacyjne o jednostkach (bez akcji) – licznik i opis pomocniczy. */
@@ -112,6 +121,26 @@ export class DashboardPage extends BasePage {
   }
 
   /**
+   * Filtruje kolejkę „Zgłoszenia do obsługi” po dacie obowiązywania (panel „Filtry”, pola „Data obowiązywania od / do”)
+   * i zatwierdza „Zapisz zmiany”. Dev 23.11.2026: panel nie ma filtra daty zgłoszenia – tylko obowiązywania.
+   * TODO [ZAŁOŻENIE]: nazwy dostępności pól dat w panelu niezweryfikowane (przyjęto jak w formularzach: etykieta pola).
+   * @param od - data obowiązywania od
+   * @param doDnia - data obowiązywania do
+   */
+  async filtrujKolejkePoDacieObowiazywania(od: Date, doDnia: Date): Promise<void> {
+    await this.sekcja('Zgłoszenia do obsługi').getByRole('link', { name: 'Filtry', exact: true }).click();
+    const panel = this.page.getByRole('complementary').filter({ visible: true });
+    const zapisz = panel.getByRole('button', { name: 'Zapisz zmiany' });
+    await expect(zapisz).toBeVisible();
+    await new KalendarzComponent(this.page, panel.getByRole('combobox', { name: /^Data obowiązywania od/ })).ustaw(od);
+    await new KalendarzComponent(this.page, panel.getByRole('combobox', { name: /^Data obowiązywania do/ })).ustaw(
+      doDnia,
+    );
+    await zapisz.click();
+    await expect(zapisz).toBeHidden();
+  }
+
+  /**
    * Zgłasza zmianę nazwy długiej pierwszej wolnej jednostki (Rejestr z filtrami → karta → „Zgłoś zmianę” → wysłanie).
    * Przygotowanie zgłoszenia „Zarejestrowane” do scenariuszy obsługi i ograniczeń.
    * @param filtry - filtry Rejestru (np. aktywna jednostka techniczna)
@@ -134,6 +163,57 @@ export class DashboardPage extends BasePage {
     await formularz.kalendarz.ustaw(dataOd);
     const podglad = await formularz.wyslij(uzasadnienie);
     return { mpk, podglad };
+  }
+
+  /**
+   * Zgłasza likwidację pierwszej wolnej jednostki (Rejestr z filtrami → karta → „Zgłoś likwidację” → wysłanie).
+   * Przygotowanie zgłoszenia likwidacji „Zarejestrowane” do scenariuszy obsługi.
+   * @param filtry - filtry Rejestru (np. aktywna jednostka techniczna)
+   * @param uzasadnienie - uzasadnienie zgłoszenia (builder)
+   * @param dataLikwidacji - „Data likwidacji”
+   * @returns dane jednostki przed likwidacją (MPK, MPK statystyczny, nazwa pełna i długa) i podgląd zgłoszenia
+   */
+  async zglosLikwidacjeWolnejJednostki(
+    filtry: UstawieniaFiltrow,
+    uzasadnienie: string,
+    dataLikwidacji: Date,
+  ): Promise<{ jednostka: DaneLikwidowanejJednostki; podglad: PodgladZgloszeniaPage }> {
+    const rejestr = await this.otworzRejestrJednostek();
+    const karta = await rejestr.otworzKarteBezOtwartegoZgloszenia(filtry);
+    const odczytaj = async (etykieta: EtykietaPola): Promise<string> => (await karta.pole(etykieta).innerText()).trim();
+    const jednostka: DaneLikwidowanejJednostki = {
+      mpk: await odczytaj(EtykietaPola.MpkGlowny),
+      mpkStatystyczny: await odczytaj(EtykietaPola.Statystyczna),
+      nazwaPelna: await odczytaj(EtykietaPola.NazwaPelna),
+      nazwaDluga: await odczytaj(EtykietaPola.NazwaDluga),
+    };
+    const formularz = await karta.zglosLikwidacje();
+    await formularz.kalendarz.ustaw(dataLikwidacji);
+    const podglad = await formularz.wyslij(uzasadnienie);
+    return { jednostka, podglad };
+  }
+
+  /**
+   * Otwiera podgląd zgłoszenia z adresu (np. zapamiętanego po złożeniu w innym kontekście).
+   * @param adres - adres podglądu (`Request?RequestId=<n>`)
+   * @returns załadowany podgląd
+   */
+  async otworzZgloszenie(adres: string): Promise<PodgladZgloszeniaPage> {
+    await this.page.goto(adres);
+    const podglad = new PodgladZgloszeniaPage(this.page);
+    await podglad.expectLoaded();
+    return podglad;
+  }
+
+  /**
+   * Wiersze kolejki „Zgłoszenia do obsługi” z dokładną nazwą pełną (bez jednostek o nazwie rozszerzonej, np. „… js”).
+   * @param nazwaPelna - nazwa w kolumnie „Nazwa pełna”
+   * @returns lokator wierszy
+   */
+  wierszeKolejkiJednostki(nazwaPelna: string): Locator {
+    return this.wierszeKolejki.filter({
+      has: this.page.getByRole('gridcell', { name: nazwaPelna, exact: true }),
+    });
   }
 
   /**
@@ -240,6 +320,47 @@ export class DashboardPage extends BasePage {
     return this.page.getByRole('main').getByRole('button', { name: /^Nowe zgłoszenie – jednostka techniczna/ });
   }
 
+  /**
+   * Kafelek nowego zgłoszenia danego typu jednostki (np. „KOC”, „SJO”, „Pion”, „Oddział”).
+   * TODO [ZAŁOŻENIE]: nazwa „Nowe zgłoszenie – <typ>” jak kafelek JT – kafelków KOC/SJO/Pion nie widziano na dev
+   * (brak konta „Zgłaszający KOC/SJO/Pion”, 23.11.2026).
+   * @param typ - typ jednostki w nazwie kafelka
+   * @returns lokator kafelka (przycisku)
+   */
+  przyciskNowegoZgloszeniaTypu(typ: string): Locator {
+    return this.page
+      .getByRole('main')
+      .getByRole('button', { name: new RegExp(`^Nowe zgłoszenie – ${escapujRegex(typ)}\\b`) });
+  }
+
+  /**
+   * Otwiera formularz utworzenia JT – kafelkiem „Nowe zgłoszenie – jednostka techniczna +” (Administrator) albo
+   * przyciskiem „+ Nowe zgłoszenie” (Użytkownik podstawowy, P-70) – i wybiera rodzaj „Utworzenie”.
+   * @returns załadowany formularz utworzenia
+   */
+  async otworzFormularzUtworzeniaJt(): Promise<ZgloszeniePage> {
+    await this.goto();
+    await this.przyciskNoweZgloszenieJt.or(this.przyciskNoweZgloszenie).click();
+    const formularz = new ZgloszeniePage(this.page);
+    await formularz.expectLoaded();
+    await formularz.wybierzRodzaj(RodzajZgloszenia.Utworzenie);
+    return formularz;
+  }
+
+  /**
+   * Otwiera formularz utworzenia jednostki danego typu kafelkiem (np. KOC, SJO) i wybiera rodzaj „Utworzenie”.
+   * @param typ - typ jednostki w nazwie kafelka
+   * @returns załadowany formularz utworzenia
+   */
+  async otworzFormularzUtworzeniaTypu(typ: string): Promise<ZgloszeniePage> {
+    await this.goto();
+    await this.przyciskNowegoZgloszeniaTypu(typ).click();
+    const formularz = new ZgloszeniePage(this.page);
+    await formularz.expectLoaded();
+    await formularz.wybierzRodzaj(RodzajZgloszenia.Utworzenie);
+    return formularz;
+  }
+
   /** Przycisk „+ Nowe zgłoszenie” (od 20.11.2026) – formularz z wyborem rodzaju: utworzenie, zmiana, likwidacja (P-70). */
   get przyciskNoweZgloszenie(): Locator {
     return this.page.getByRole('main').getByRole('button', { name: '+ Nowe zgłoszenie', exact: true });
@@ -253,6 +374,46 @@ export class DashboardPage extends BasePage {
    */
   wierszMojegoZgloszenia(tekst: string): Locator {
     return this.sekcja('Moje zgłoszenia')
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('gridcell') })
+      .filter({ hasText: tekst });
+  }
+
+  /**
+   * Sortuje „Moje zgłoszenia” od najnowszych (link „Data zgł. ⇅”). Lista nie ma wyszukiwarki i jest stronicowana
+   * (10 wierszy) – domyślnie od najstarszych, więc świeże zgłoszenie bez sortowania bywa na dalszej stronie.
+   * Dev 23.11.2026: jedno kliknięcie = malejąco.
+   */
+  async sortujMojeZgloszeniaOdNajnowszych(): Promise<void> {
+    await this.sekcja('Moje zgłoszenia')
+      .getByRole('link', { name: /^Data zgł\./ })
+      .click();
+  }
+
+  /**
+   * Otwiera podgląd własnego zgłoszenia z sekcji „Moje zgłoszenia” (sortowanie od najnowszych → akcja w wierszu).
+   * @param tekst - tekst identyfikujący zgłoszenie (np. unikalna nowa nazwa długa – kolumna „Nazwa pełna”)
+   * @returns załadowany podgląd zgłoszenia
+   */
+  async otworzMojeZgloszenie(tekst: string): Promise<PodgladZgloszeniaPage> {
+    await this.poWczytaniuKolejek();
+    await this.sortujMojeZgloszeniaOdNajnowszych();
+    const wiersz = this.wierszMojegoZgloszenia(tekst);
+    await expect(wiersz).toHaveCount(1);
+    await this.komorkaKolejki(wiersz, KolumnaKolejki.Akcja).getByRole('link').click();
+    const podglad = new PodgladZgloszeniaPage(this.page);
+    await podglad.expectLoaded();
+    return podglad;
+  }
+
+  /**
+   * Wiersz sekcji „Zgłoszenia otwarte” (dashboard akceptującego koszty) zawierający tekst.
+   * TODO [ZAŁOŻENIE]: sekcja i kolumny z [FIG] – niezweryfikowane na dev (brak konta „Akceptujący koszty”).
+   * @param tekst - tekst identyfikujący zgłoszenie (np. nazwa pełna nowej JT)
+   * @returns lokator wiersza
+   */
+  wierszZgloszeniaOtwartego(tekst: string): Locator {
+    return this.sekcja('Zgłoszenia otwarte')
       .getByRole('row')
       .filter({ has: this.page.getByRole('gridcell') })
       .filter({ hasText: tekst });
@@ -278,14 +439,12 @@ export class DashboardPage extends BasePage {
     return this.page.getByRole('searchbox', { name: 'Wyszukaj po fragmencie nazwy pełnej lub krótkiej' });
   }
 
-  /** Wiersze kolejki „Zgłoszenia do obsługi” (bez nagłówka). */
+  /**
+   * Wiersze kolejki „Zgłoszenia do obsługi” (bez nagłówka). Siatka „Moje zgłoszenia” ma te same kolumny, więc wiersze
+   * są zawężone do sekcji kolejki (wcześniej lokator łapał obie siatki).
+   */
   get wierszeKolejki(): Locator {
-    return this.page
-      .getByRole('main')
-      .getByRole('grid')
-      .filter({ has: this.page.getByRole('columnheader', { name: 'Zgłaszający' }) })
-      .getByRole('row')
-      .filter({ has: this.page.getByRole('gridcell') });
+    return this.wierszeZgloszenDoObslugi;
   }
 
   /** Otwiera dashboard z adresu bazowego aplikacji. */

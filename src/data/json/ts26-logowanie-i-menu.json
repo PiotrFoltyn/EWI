@@ -1,0 +1,7 @@
+{
+  "pozycjeMenuUzytkownika": ["Lista zadań", "Rejestr jednostek", "Raporty"],
+  "pozycjeMenuAdministratora": ["Lista zadań", "Rejestr jednostek", "Raporty", "Zarządzanie"],
+  "zakladkiZarzadzania": ["Słowniki", "Import jednostek"],
+  "rolaUzytkownika": "Użytkownik podstawowy",
+  "rolaAdministratora": "Administrator"
+}

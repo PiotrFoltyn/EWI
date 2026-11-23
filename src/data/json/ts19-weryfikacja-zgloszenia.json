@@ -1,0 +1,39 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "dniDoZmiany": 1,
+  "dniDoLikwidacji": 30,
+  "poleWPodgladzie": {
+    "nazwaDluga": "Nazwa",
+    "adresUlicaINumer": "Adres siedziby – ulica, nr budynku i lokalu"
+  },
+  "nowaUlica": "Testowa",
+  "brakWartosci": "—",
+  "znacznikJednostkiStatystycznej": "(+JS)",
+  "etykiety": {
+    "zmianaObowiazujeOd": "Zmiana obowiązuje od",
+    "dataLikwidacji": "Data likwidacji",
+    "uzasadnienie": "Uzasadnienie",
+    "akceptacjaKosztow": "Akceptacja kosztów"
+  },
+  "plikZalacznika": "zalacznik-testowy.pdf",
+  "akcjeDecyzji": ["Zwróć do poprawy", "Odrzuć", "Zaakceptuj"],
+  "tekstEdycji": "EDYCJA",
+  "tc133": {
+    "jo2": ["00", "97"],
+    "oznaczenieDatyWiazacej": "wiążąca"
+  },
+  "tc134": {
+    "filtryAktywnegoPionu": {
+      "typJednostki": "Pion",
+      "status": "Aktywna"
+    },
+    "jo2": ["03"]
+  },
+  "tc135": {
+    "komunikat": "Koszty zaakceptowane",
+    "statusAkceptacji": "Zaakceptowano"
+  }
+}

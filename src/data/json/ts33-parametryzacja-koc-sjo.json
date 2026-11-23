@@ -1,0 +1,29 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "typKoc": "KOC",
+  "typSjo": "SJO",
+  "literaY": "Y",
+  "literaZ": "Z",
+  "jo2Glowny": "00",
+  "jo2Statystyczny": "97",
+  "jo3": "00",
+  "rodzajGlownego": "W",
+  "rodzajStatystycznego": "H",
+  "sufiksStatystycznej": " – JS",
+  "regionOzsiKocY": "Y001",
+  "numerRegionuKocY": "0001",
+  "numeryRozliczenioweKoc": ["10200003", "10201068"],
+  "numerRozliczeniowySjo": "10201068",
+  "wazneDo": "31.12.9999",
+  "nip": "0000000000",
+  "pid": "00000000",
+  "statusAktywna": "Aktywna",
+  "rodzajHistoriiUtworzenie": "Utworzenie"
+}

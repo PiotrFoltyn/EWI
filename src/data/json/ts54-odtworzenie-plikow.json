@@ -1,0 +1,7 @@
+{
+  "filtryZlikwidowanejJt": { "typJednostki": "Jednostka techniczna", "status": "Zlikwidowana" },
+  "wierszNaglowkowMpkDict": 3,
+  "wierszNaglowkowTemat5013": 4,
+  "kolumny": { "kodMpk": "Kod jednostki MPK", "kodSp": "Kod jednostki sp", "dataLikwidacji": "data likwidacji" },
+  "znacznikLikwidacji": "_likw"
+}

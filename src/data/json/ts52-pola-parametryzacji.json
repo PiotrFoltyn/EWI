@@ -1,0 +1,32 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Puławska",
+    "nrBudynku": "15",
+    "nrLokalu": "3",
+    "kodPocztowy": "02-515",
+    "miasto": "Warszawa"
+  },
+  "ulicaNumer": "ul. Puławska 15/3",
+  "tc371": {
+    "ps": "9114",
+    "numerRozliczeniowy": "10200003",
+    "wartosc": "911410200003"
+  },
+  "numeryRozliczenioweJt": ["10200003", "10201068"],
+  "opcjeRodzajuMpk": ["W", "H", "E"],
+  "jo2Statystyczny": "97",
+  "wazneDo": "9999-12-31",
+  "tc374": {
+    "typKafelka": "Pion",
+    "psNadrzednej": "0001",
+    "ozsiNadrzednej": "Y001",
+    "kodRegionu": "Y",
+    "regionOzsi": "Y001",
+    "numerRegionu": "0001",
+    "rodzajMpk": "W",
+    "numerRozliczeniowy": "10200003"
+  }
+}

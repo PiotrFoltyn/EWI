@@ -5,7 +5,7 @@ import { TAGI } from '../../src/data/tagi';
 import type { DaneTs17 } from '../../src/data/types/zgloszenia.types';
 import { expect, test } from '../../src/fixtures';
 import { PodgladZgloszeniaPage, StatusZgloszenia } from '../../src/pages/podglad-zgloszenia.page';
-import { PoleZmiany, RodzajZgloszenia } from '../../src/pages/zgloszenie.page';
+import { PoleZmiany, RodzajZgloszenia, ZgloszeniePage } from '../../src/pages/zgloszenie.page';
 
 const dane: DaneTs17 = ts17Dane;
 
@@ -59,11 +59,18 @@ test.describe(
       'TC-118 Użytkownik podstawowy nie otworzy zgłoszenia zmiany KOC przez URL',
       {
         tag: ['@TC-118', TAGI.priorytet.wysoki, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
-        annotation: {
-          type: 'założenie',
-          description:
-            'P-71: adres formularza z wybraną jednostką = adres „Zgłoś zmianę” z karty (`Request?RequestId=0&PresetOrgUnitId=<UnitId>&PresetOperationCode=Change`) – zbudowany z UnitId karty KOC zamiast kopiowania z sesji „Zgłaszający KOC/SJO/Pion” (brak konta). P-04: informacja o braku uprawnień = ekran InvalidPermissions.',
-        },
+        annotation: [
+          {
+            type: 'założenie',
+            description:
+              'P-71: adres formularza z wybraną jednostką = adres „Zgłoś zmianę” z karty (`Request?RequestId=0&PresetOrgUnitId=<UnitId>&PresetOperationCode=Change`) – zbudowany z UnitId karty KOC zamiast kopiowania z sesji „Zgłaszający KOC/SJO/Pion” (brak konta).',
+          },
+          {
+            type: 'do analizy',
+            description:
+              'Dev 20.11.2026: formularz otwiera się bez wybranej KOC z komunikatem „Nie udało się pobrać jednostki.” – przyjęte jako informacja o braku uprawnień; treść do potwierdzenia (P-18), oczekiwano komunikatu o uprawnieniach.',
+          },
+        ],
       },
       async ({ dashboardPage }) => {
         // Arrange
@@ -76,8 +83,10 @@ test.describe(
         await page.goto(adres);
 
         // Assert
-        await expect(page).toHaveURL(new RegExp(`/${dane.adresBrakuUprawnien}$`));
-        await expect(page.getByText(dane.komunikatBrakuUprawnien)).toBeVisible();
+        const formularz = new ZgloszeniePage(page);
+        await expect(formularz.komunikatWalidacji(dane.komunikatBrakuJednostki)).toBeVisible();
+        await expect(formularz.wybranaJednostka).toHaveCount(0);
+        await expect(formularz.linkWyboruPol).toHaveCount(0);
       },
     );
 

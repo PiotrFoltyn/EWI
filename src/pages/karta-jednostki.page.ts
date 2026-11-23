@@ -28,6 +28,8 @@ export enum KolumnaHistorii {
 export enum EtykietaPola {
   NazwaPelna = 'Nazwa pełna',
   NazwaKrotka = 'Nazwa krótka (skrót)',
+  NazwaDluga = 'Nazwa długa (40 zn.)',
+  AdresSiedziby = 'Adres siedziby',
   DataUtworzenia = 'Data utworzenia',
   DataLikwidacji = 'Data likwidacji',
   MpkGlowny = 'MPK główny',
@@ -70,6 +72,11 @@ export class KartaJednostkiPage extends BasePage {
   readonly pusteKomorkiHistorii: Locator;
   /** Kontrolki, które pozwalałyby zmienić lub usunąć wpis historii (przyciski, linki, pola edycji, pola wyboru). */
   readonly kontrolkiEdycjiHistorii: Locator;
+  /**
+   * Sekcja „Umiejscowienie i struktura jednostki” (ścieżka Obszar › Pion › jednostka i tabela komórek MPK) –
+   * najgłębszy kontener z tytułem sekcji i tabelą komórek.
+   */
+  readonly sekcjaStruktury: Locator;
   /** Karty sekcji z polami danych („Dane jednostki”, „Numery identyfikacyjne”) – bez sekcji z tabelami. */
   private readonly sekcjePol: Locator;
 
@@ -114,6 +121,11 @@ export class KartaJednostkiPage extends BasePage {
       .or(this.tabelaHistorii.locator('[contenteditable="true"]'));
     // `.card` – klasa OutSystems UI; tylko w ten sposób da się oddzielić pola od nagłówków kolumn tabel (np. „PS”).
     this.sekcjePol = main.locator('.card').filter({ hasNot: page.getByRole('grid') });
+    this.sekcjaStruktury = main
+      .locator('div')
+      .filter({ has: page.getByText('Umiejscowienie i struktura jednostki', { exact: true }) })
+      .filter({ has: this.tabelaKomorekMpk })
+      .last();
   }
 
   /**

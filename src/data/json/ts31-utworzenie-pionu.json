@@ -1,0 +1,13 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "typKafelkaPion": "Pion",
+  "typKafelkaObszar": "Obszar",
+  "komunikatBrakuObszaru": "Wybierz obszar."
+}

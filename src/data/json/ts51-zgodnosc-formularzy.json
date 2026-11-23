@@ -1,0 +1,50 @@
+{
+  "filtryAktywnejJt": { "typJednostki": "Jednostka techniczna", "status": "Aktywna" },
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "polaDodaniaJtWymagane": [
+    "Nazwa pełna*",
+    "Nazwa długa*",
+    "Nazwa krótka (skrót)*",
+    "Data utworzenia*",
+    "Obszar*",
+    "Pion*",
+    "Adres siedziby – przedrostek*",
+    "Ulica*",
+    "Nr budynku*",
+    "Kod pocztowy*",
+    "Miasto*",
+    "Uzasadnienie zgłoszenia*",
+    "Czy nr MPK ma służyć do ewidencji kosztów? *"
+  ],
+  "polaDodaniaJtNiewymagane": ["Typ jednostki", "Region", "Nr lokalu (opcjonalnie)"],
+  "regionJt": "Centrala",
+  "typJt": "Jednostka techniczna",
+  "typKoc": { "kafelek": "KOC", "typ": "Departament/Biuro" },
+  "typSjo": { "kafelek": "SJO", "typ": "SJO" },
+  "typPion": { "kafelek": "Pion", "typ": "Pion" },
+  "pytaniaJednostkiWewnetrznej": ["indywidualny PS", "ewidencji kosztów", "dostęp do O-ZSI", "jednostkę statystyczną"],
+  "polaZmiany": [
+    "Typ jednostki",
+    "Nazwa pełna",
+    "Nazwa długa (do 40 znaków)",
+    "Nazwa krótka (skrót, do 20 znaków)",
+    "Ulica",
+    "Nr budynku",
+    "Nr lokalu",
+    "Kod pocztowy",
+    "Miasto"
+  ],
+  "poleZmianyDataUtworzenia": "Data utworzenia",
+  "przedrostkiZPlikuPol": ["ul.", "al.", "os."],
+  "plikZalacznika": "zalacznik-testowy.pdf",
+  "komunikatBrakuUzasadnienia": "Podaj uzasadnienie zgłoszenia.",
+  "nazwaDluga41Znakow": "TEST AUTO TS51 NAZWA DLUGA 41 ZNAKOW XXXX",
+  "limitNazwyDlugiej": 40
+}

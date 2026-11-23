@@ -1,0 +1,24 @@
+{
+  "plikTemat5013": "Temat 5013 - 27 10 2026_MPK_ALNOVA.xlsx",
+  "plikMpkDict": "MPK_DICT_2026-10-28.xlsx",
+  "tc381": { "mpk": "100E0000", "status": "Zlikwidowana", "dataLikwidacji": "30.04.2026" },
+  "tc382": { "minimalnieZProblemem": 3305 },
+  "tc383": { "mpk": "90000000", "brakWartosci": "#N/A", "nipNeutralny": "0000000000" },
+  "tc385": { "mpk": ["YC310000", "YK140000"] },
+  "tc386": { "mpkDlugiejNazwy": "YK110000", "limitNazwyDlugiej": 40, "mpkZCudzyslowem": "FI5602E5" },
+  "tc387": { "mpk": "D2210A01", "ozsi": "IO90" },
+  "tc390": [
+    { "typJednostki": "KOC (departament/biuro)", "liczba": 241 },
+    { "typJednostki": "Pion", "liczba": 26 },
+    { "typJednostki": "Jednostka techniczna", "liczba": 167 }
+  ],
+  "tc391": { "mpk": "90000000", "wartosc": "296810201068" },
+  "wierszNaglowkowMpkDict": 3,
+  "kolumny": {
+    "kodMpk": "Kod jednostki MPK",
+    "kodSp": "Kod jednostki sp",
+    "wartosc": "WARTOSC",
+    "dataLikwidacji": "data likwidacji"
+  },
+  "statusAktywna": "Aktywna"
+}

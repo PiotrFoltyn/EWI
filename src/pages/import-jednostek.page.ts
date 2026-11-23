@@ -25,6 +25,12 @@ export class ImportJednostekPage extends BasePage {
   readonly przyciskImportuj: Locator;
   /** Wiersze siatki „Historia importów” (najnowszy import na górze, bez nagłówka). */
   readonly wierszeHistorii: Locator;
+  /**
+   * Pola plików („Plik Temat 5013 (PAJOJO.DAT) *”, „Plik MPK_DICT *”) – ukryte `input[type=file]` w kontenerze etykiety
+   * (jak załącznik formularza zgłoszenia). TODO [ZAŁOŻENIE]: `data-testid` – układ niezweryfikowany na dev.
+   */
+  readonly polePlikuTemat5013: Locator;
+  readonly polePlikuMpkDict: Locator;
 
   /**
    * @param page - strona z otwartą zakładką „Import jednostek”
@@ -38,6 +44,52 @@ export class ImportJednostekPage extends BasePage {
       .filter({ has: page.getByRole('columnheader', { name: 'Wgrano' }) })
       .getByRole('row')
       .filter({ has: page.getByRole('gridcell') });
+    const polePliku = (etykieta: RegExp): Locator =>
+      this.panel
+        .locator('div')
+        .filter({ has: page.getByText(etykieta) })
+        .filter({ has: page.locator('input[type=file]') })
+        .last()
+        .locator('input[type=file]');
+    this.polePlikuTemat5013 = polePliku(/^Plik Temat 5013/);
+    this.polePlikuMpkDict = polePliku(/^Plik MPK_DICT/);
+  }
+
+  /**
+   * Wskazuje pliki importu (pominięty plik zostaje niewskazany). Nie uruchamia importu.
+   * @param pliki - ścieżki plików Temat 5013 i MPK_DICT
+   */
+  async wskazPliki(pliki: { temat5013?: string; mpkDict?: string }): Promise<void> {
+    if (pliki.temat5013) {
+      await this.polePlikuTemat5013.setInputFiles(pliki.temat5013);
+    }
+    if (pliki.mpkDict) {
+      await this.polePlikuMpkDict.setInputFiles(pliki.mpkDict);
+    }
+  }
+
+  /**
+   * Komunikat panelu importu o treści pasującej do wzorca (bez rozróżniania wielkości liter) – treści walidacji
+   * plików nieustalone (P-04), dlatego fragment. Obejmuje też komunikat platformy (`.feedback-message`).
+   * @param wzorzec - wzorzec treści
+   * @returns lokator pierwszego widocznego komunikatu
+   */
+  komunikatZWzorcem(wzorzec: string): Locator {
+    return this.panel
+      .getByText(new RegExp(wzorzec, 'i'))
+      .or(this.page.locator('.feedback-message').filter({ hasText: new RegExp(wzorzec, 'i') }))
+      .filter({ visible: true })
+      .first();
+  }
+
+  /**
+   * Próbuje uruchomić import („Importuj”) bez czekania na wynik – do testów walidacji. Zablokowany przycisk (np. bez
+   * obu plików) też jest poprawną reakcją aplikacji – wtedy nie klika, test sprawdza brak nowego importu.
+   */
+  async sprobujImportowac(): Promise<void> {
+    if (await this.przyciskImportuj.isEnabled()) {
+      await this.przyciskImportuj.click();
+    }
   }
 
   /** Zakładka jest gotowa, gdy widać formularz importu i wczytaną historię importów. */

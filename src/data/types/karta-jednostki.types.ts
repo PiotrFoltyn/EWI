@@ -1,3 +1,5 @@
+import type { UstawieniaFiltrow } from '../../components/panel-filtrow.component';
+
 /** Pole karty jednostki: etykieta dokładnie jak na karcie i oczekiwana wartość. */
 export interface PoleKarty {
   etykieta: string;
@@ -58,4 +60,13 @@ export interface DaneTs04 {
   tc20: { aktywna: JednostkaZeStatusem; zlikwidowana: JednostkaZeStatusem & { dataLikwidacji: string } };
   tc21: { mpkJednostek: string[] };
   tc22: { mpkKoc: string; mpkStatystycznej: string; jo2Statystycznej: string; statusStatystycznej: string };
+}
+
+/** Dane stałe TS_38 – zarządzanie obszarami i struktura obszar – pion – jednostka. */
+export interface DaneTs38 {
+  /** Filtry Rejestru dla aktywnej KOC (tylko odczyt). */
+  filtryAktywnejKoc: UstawieniaFiltrow;
+  /** Elementy ścieżki struktury na karcie. */
+  elementySciezki: string[];
+  separatorSciezki: string;
 }

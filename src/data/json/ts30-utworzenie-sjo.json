@@ -1,0 +1,14 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "typKafelka": "SJO",
+  "typJednostki": "SJO",
+  "komunikatBrakuUzasadnienia": "Podaj uzasadnienie zgłoszenia.",
+  "pytaniaJednostkiWewnetrznej": ["PS", "MPK", "O-ZSI", "statystyczn"]
+}

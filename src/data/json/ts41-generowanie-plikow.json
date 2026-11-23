@@ -1,0 +1,9 @@
+{
+  "godzinaPlanu": "07:00",
+  "dniPlanu": 1,
+  "dniPlanuWPrzeszlosci": -1,
+  "wzorceKomunikatow": {
+    "godzinaWymagana": "(This field is required|godzin)",
+    "dataWPrzeszlosci": "(przeszło|przyszło|dat)"
+  }
+}

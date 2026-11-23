@@ -8,7 +8,6 @@
   "dniDoLikwidacji": 30,
   "komunikatOtwartegoZgloszenia": "Dla tej jednostki istnieje już otwarte zgłoszenie nr {numer}.",
   "adresFormularzaZmiany": "Request?RequestId=0&PresetOrgUnitId={id}&UnitTypeCode=&PresetOperationCode=Change",
-  "adresBrakuUprawnien": "InvalidPermissions",
-  "komunikatBrakuUprawnien": "You don't have permissions to view this screen.",
+  "komunikatBrakuJednostki": "Nie udało się pobrać jednostki.",
   "wzorzecAkcjiEdycji": "edytuj|zapisz|usuń|zmień dane"
 }

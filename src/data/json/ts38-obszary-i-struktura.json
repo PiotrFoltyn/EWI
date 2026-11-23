@@ -1,0 +1,5 @@
+{
+  "filtryAktywnejKoc": { "typJednostki": "KOC (departament/biuro)", "status": "Aktywna" },
+  "elementySciezki": ["Obszar", "Pion"],
+  "separatorSciezki": "›"
+}

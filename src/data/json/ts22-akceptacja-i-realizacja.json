@@ -1,0 +1,20 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "filtryZlikwidowanejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Zlikwidowana"
+  },
+  "dniDoZmianyBiezacej": 0,
+  "dniDoZmianyPrzyszlej": 10,
+  "dniDoLikwidacji": 0,
+  "rodzajZmianyDanych": "Zmiana danych",
+  "fragmentRodzajuLikwidacji": "Likwidacja",
+  "statusJednostkiAktywna": "Aktywna",
+  "statusJednostkiZlikwidowana": "Zlikwidowana",
+  "statusJednostkiZmianaZaplanowana": "Zmiana zaplanowana",
+  "fragmentInformacjiZmianyOd": "zmiana od",
+  "wzorzecInformacjiKolejnyKrok": "(kolejnym|następnym) kroku"
+}

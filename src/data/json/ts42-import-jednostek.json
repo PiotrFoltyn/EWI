@@ -1,0 +1,15 @@
+{
+  "temat5013": { "naglowki": ["JO1-1", "JO1-2", "JO1-3", "JO1-4", "Nr PS", "NAZWA"], "wierszNaglowkow": 4 },
+  "mpkDict": { "naglowki": ["JO1-1", "JO1-2", "JO1-3", "JO1-4", "Nr PS", "NAZWA"], "wierszNaglowkow": 3 },
+  "limitMb": 20,
+  "rozmiarPonadLimitMb": 21,
+  "wzorceKomunikatow": {
+    "obaPliki": "oba pliki",
+    "tylkoXlsx": "xlsx",
+    "rozmiar": "20 MB"
+  },
+  "regionyHistoryczne": [
+    { "region": "B", "litera": "B" },
+    { "region": "J", "litera": "J" }
+  ]
+}

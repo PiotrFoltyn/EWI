@@ -1,0 +1,15 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "typKoc": "KOC",
+  "literaZ": "Z",
+  "jo2JednostkiWewnetrznej": ["04", "97"],
+  "jo2Statystyczny": "97",
+  "rodzajStatystycznej": "H"
+}

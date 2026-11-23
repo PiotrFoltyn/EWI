@@ -6,7 +6,8 @@ import { PodgladZgloszeniaPage, StatusZgloszenia } from './podglad-zgloszenia.pa
  * Ekran realizacji zaakceptowanego zgłoszenia zmiany („Zmiana danych”, `/EWI/Request?RequestId=<n>`) – otwiera się
  * po akceptacji albo z podglądu zaakceptowanego zgłoszenia akcją „Przejdź do zmiany danych”. Pokazuje tylko zmieniane pola (obecna i nowa wartość).
  * Tryb ręczny SAP (K-12): administrator wprowadza zmianę w SAP sam, a EWI tylko ją zapisuje – ekran niczego nie
- * wysyła do SAP. „Zapisz zmiany w jednostce” od razu kończy zgłoszenie (dev 18.11.2026 – bez osobnego „Zakończ”).
+ * wysyła do SAP. „Zapisz zmiany w jednostce” od razu kończy zgłoszenie (dev 18.11 i 23.11.2026 – bez osobnego „Zakończ”
+ * i okna „Zakończyć zgłoszenie?”).
  */
 export class ZmianaDanychZgloszeniaPage extends BasePage {
   /** Informacja „Tylko zmieniane pola” z instrukcją wprowadzenia zmian w SAP. */
@@ -21,14 +22,17 @@ export class ZmianaDanychZgloszeniaPage extends BasePage {
     super(page);
     const main = page.getByRole('main');
     this.informacja = main.getByRole('status').filter({ hasText: 'Tylko zmieniane pola' });
-    this.przyciskZapiszZmiany = main.getByRole('button', { name: 'Zapisz zmiany w jednostce' });
+    // Zmiana: „Zapisz zmiany w jednostce”; likwidacja: „Zapisz likwidację” (nazwa z TC-159 – na dev niezweryfikowana).
+    this.przyciskZapiszZmiany = main.getByRole('button', { name: /^Zapisz (zmiany w jednostce|likwidację)$/ });
     this.przyciskAnuluj = main.getByRole('button', { name: 'Anuluj', exact: true });
   }
 
-  /** Ekran jest gotowy po przejściu i wyświetleniu informacji o zmienianych polach oraz przycisku zapisu. */
+  /**
+   * Ekran jest gotowy po przejściu i udostępnieniu przycisku zapisu. Informacja „Tylko zmieniane pola” jest na
+   * ekranie zmiany (dev 23.11.2026) – ekranu likwidacji nie sprawdzano, dlatego nie jest warunkiem wczytania.
+   */
   override async expectLoaded(): Promise<void> {
     await this.poPrzejsciuEkranu();
-    await expect(this.informacja).toBeVisible();
     await expect(this.przyciskZapiszZmiany).toBeEnabled();
   }
 

@@ -1,0 +1,5 @@
+{
+  "filtryAktywnejJt": { "typJednostki": "Jednostka techniczna", "status": "Aktywna" },
+  "dniDoZmiany": 1,
+  "wzorzecNumeru": "^ZG/[0-9]{4}/[0-9]{4}$"
+}

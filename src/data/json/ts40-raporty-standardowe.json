@@ -1,0 +1,9 @@
+{
+  "wierszNaglowkowTemat5013": 4,
+  "wierszNaglowkowMpkDict": 3,
+  "kolumny": { "kodMpk": "Kod jednostki MPK", "nip": "NIP", "pid": "PID / CIF" },
+  "filtryOddzialuWLikwidacji": { "status": "W likwidacji", "typJednostki": "Oddział" },
+  "nipNeutralny": "0000000000",
+  "pidNeutralny": "00000000",
+  "tc289": { "dataOd": "2026-12-31", "dataDo": "2026-01-01" }
+}

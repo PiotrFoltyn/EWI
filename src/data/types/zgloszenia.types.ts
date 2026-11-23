@@ -1,4 +1,5 @@
 import type { UstawieniaFiltrow } from '../../components/panel-filtrow.component';
+import type { DaneNowejJednostki } from '../../pages/zgloszenie.page';
 
 /** Dane stałe wspólne dla scenariuszy zgłoszeń (TS_14 – TS_16). */
 export interface DaneZgloszen {
@@ -66,8 +67,8 @@ export interface DaneTs17 {
   komunikatOtwartegoZgloszenia: string;
   /** Adres formularza zmiany z wybraną jednostką (P-71) – `{id}` = UnitId z adresu karty. */
   adresFormularzaZmiany: string;
-  adresBrakuUprawnien: string;
-  komunikatBrakuUprawnien: string;
+  /** Komunikat formularza otwartego adresem z jednostką niedostępną dla roli (TC-118). */
+  komunikatBrakuJednostki: string;
   /** Wzorzec (bez rozróżniania wielkości liter) nazw akcji edycji danych jednostki. */
   wzorzecAkcjiEdycji: string;
 }
@@ -97,4 +98,229 @@ export type DaneTs15 = DaneZgloszen;
 export interface DaneTs16 extends DaneZgloszen {
   /** Liczba dni w przyszłość dla daty likwidacji (TC-107, TC-114). */
   dniDoLikwidacji: number;
+}
+
+/** Dane stałe TS_19 – weryfikacja zgłoszenia zmiany i likwidacji (Administrator). */
+export interface DaneTs19 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  /** Za ile dni od dziś ma obowiązywać zmiana. */
+  dniDoZmiany: number;
+  /** Za ile dni od dziś ma nastąpić likwidacja. */
+  dniDoLikwidacji: number;
+  /** Nazwy pól w kolumnie „Pole” sekcji „Zmiany do wprowadzenia”. */
+  poleWPodgladzie: { nazwaDluga: string; adresUlicaINumer: string };
+  /** Nowa ulica siedziby (nr budynku z buildera – unikalny). */
+  nowaUlica: string;
+  /** Prezentacja pustej wartości na podglądzie. */
+  brakWartosci: string;
+  /** Oznaczenie w kolumnie „Pole w SAP”, że zmiana dotyczy też jednostki statystycznej ([ZAŁOŻENIE] – „Dotyczy rekordów”). */
+  znacznikJednostkiStatystycznej: string;
+  /** Etykiety pól sekcji „Dane zgłoszenia”. */
+  etykiety: { zmianaObowiazujeOd: string; dataLikwidacji: string; uzasadnienie: string; akceptacjaKosztow: string };
+  /** Plik z `src/data/pliki` dodawany jako załącznik. */
+  plikZalacznika: string;
+  /** Akcje dostępne administratorowi po przejęciu (kolejność bez znaczenia). */
+  akcjeDecyzji: string[];
+  /** Tekst gestu edycji (TC-136). */
+  tekstEdycji: string;
+  tc133: { jo2: string[]; oznaczenieDatyWiazacej: string };
+  tc134: { filtryAktywnegoPionu: UstawieniaFiltrow; jo2: string[] };
+  tc135: { komunikat: string; statusAkceptacji: string };
+}
+
+/** Dane stałe TS_20 – zwrot zgłoszenia do poprawy i ponowne wysłanie. */
+export interface DaneTs20 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  /** Za ile dni od dziś ma obowiązywać zmiana. */
+  dniDoZmiany: number;
+  /** Komentarz administratora przy zwrocie (treść z przypadku TC-139). */
+  komentarzZwrotu: string;
+  /** Komunikat okna zwrotu przy pustym komentarzu. */
+  komunikatBrakuKomentarza: string;
+  /** Komunikat walidacji pustego „Uzasadnienie zgłoszenia*”. */
+  komunikatBrakuUzasadnienia: string;
+  /** Komunikat po „Wyślij ponownie”. */
+  komunikatWyslaniaPonownie: string;
+  /** Prezentacja pustej wartości na podglądzie (np. „Obsługuje —”). */
+  brakWartosci: string;
+  /** Zdarzenia „Historii zgłoszenia” w kolejności obiegu złożenie → przejęcie → zwrot → ponowne wysłanie. */
+  zdarzeniaHistorii: { zlozenie: string; przejecie: string; zwrot: string; ponowneWyslanie: string };
+  /** Akcje zgłaszającego przy zgłoszeniu zwróconym do poprawy. */
+  akcjeZglaszajacego: string[];
+}
+
+/** Dane stałe TS_21 – odrzucenie zgłoszenia. */
+export interface DaneTs21 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  dniDoZmiany: number;
+  dniDoLikwidacji: number;
+  uzasadnienieOdrzucenia: string;
+  /** Komunikat okna odrzucenia przy pustym komentarzu. */
+  komunikatBrakuKomentarza: string;
+  /** Komunikat po odrzuceniu. */
+  komunikatOdrzucenia: string;
+  /** Zdarzenie „Historii zgłoszenia” przy odrzuceniu. */
+  zdarzenieOdrzucenia: string;
+  statusJednostkiAktywna: string;
+}
+
+/** Dane stałe TS_22 – akceptacja zgłoszenia i realizacja zmiany lub likwidacji. */
+export interface DaneTs22 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  filtryZlikwidowanejJt: UstawieniaFiltrow;
+  /** Data zmiany „dziś” (TC-154) i przyszła (TC-155) – dni od dziś. */
+  dniDoZmianyBiezacej: number;
+  dniDoZmianyPrzyszlej: number;
+  dniDoLikwidacji: number;
+  /** Rodzaj wpisu historii zmian jednostki po realizacji zmiany. */
+  rodzajZmianyDanych: string;
+  /** Fragment rodzaju wpisu historii zmian po likwidacji ([ZAŁOŻENIE] – niezweryfikowane). */
+  fragmentRodzajuLikwidacji: string;
+  statusJednostkiAktywna: string;
+  statusJednostkiZlikwidowana: string;
+  /** Status jednostki ze zmianą z datą przyszłą ([FIG] statusy jednostki). */
+  statusJednostkiZmianaZaplanowana: string;
+  /** Fragment informacji „zmiana od [data]” na karcie (bez wielkości liter). */
+  fragmentInformacjiZmianyOd: string;
+  /** Wzorzec (bez wielkości liter) informacji dla zgłaszającego, że zmiana nastąpi w kolejnym kroku. */
+  wzorzecInformacjiKolejnyKrok: string;
+}
+
+/** Dane stałe TS_23 – wycofanie zgłoszenia przez zgłaszającego. */
+export interface DaneTs23 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  dniDoZmiany: number;
+  dniDoLikwidacji: number;
+  komentarzWycofania: string;
+  komentarzZwrotu: string;
+  /** Zdarzenia „Historii zgłoszenia” przy wycofaniu z danego statusu. */
+  zdarzenieWycofaniaZarejestrowanego: string;
+  zdarzenieWycofaniaZwroconego: string;
+  /** Wzorzec (bez wielkości liter) informacji o nieodwracalności w oknie wycofania. */
+  wzorzecNieodwracalnosci: string;
+  statusJednostkiAktywna: string;
+}
+
+/** Przypadek TS_24 – mail przy przejściu statusu. */
+export interface PrzypadekPowiadomienia {
+  /** Identyfikator, np. „TC-170”. */
+  id: string;
+  nazwa: string;
+  /** Klucz `TAGI.priorytet`: „wysoki”, „sredni”, „niski”. */
+  priorytet: string;
+  /** Klucz `TAGI.rodzaj`: „pozytywny”, „negatywny”. */
+  rodzaj: string;
+  smoke: boolean;
+  regresja: boolean;
+  /**
+   * Przejście wykonywane w Act (klucz mapy przejść w spec: zlozenie, przejecie, zwrot, ponowneWyslanie, odrzucenie,
+   * akceptacja, zakonczenie, wycofanie, anulowanieZwrotu); brak = przypadek wymaga roli niedostępnej na dev.
+   */
+  przejscie?: string;
+  /** Czego oczekujemy w skrzynce (opis do TODO / raportu). */
+  oczekiwanyMail: string;
+  /** Dodatkowa blokada (np. brak roli „Akceptujący koszty”). */
+  blokada?: string;
+}
+
+/** Dane stałe TS_24 – powiadomienia mailowe przy zmianie statusu. */
+export interface DaneTs24 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  dniDoZmiany: number;
+  komentarz: string;
+  przypadki: PrzypadekPowiadomienia[];
+}
+
+/** Dane stałe TS_25 – historia zgłoszenia i ślad audytowy. */
+export interface DaneTs25 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  dniDoZmiany: number;
+  komentarzZwrotu: string;
+  /** Zdarzenia pełnego obiegu ze zwrotem – w kolejności chronologicznej. */
+  zdarzeniaPelnegoObiegu: string[];
+  /** Zdarzenia wykonywane przez administratora (przejęcia, zwrot, akceptacja, zakończenie). */
+  zdarzeniaAdministratora: string[];
+  /** Zdarzenia wykonywane przez zgłaszającego (złożenie, ponowne wysłanie). */
+  zdarzeniaZglaszajacego: string[];
+  /** Wzorzec daty z godziną w historii zgłoszenia (np. „2026-11-23 10:32”). */
+  wzorzecDatyZGodzina: string;
+  tekstEdycji: string;
+}
+
+/** Dane stałe TS_28 – zgłoszenie utworzenia jednostki technicznej. */
+export interface DaneTs28 {
+  /** Stałe pola nowej JT (obszar, pion, adres) – nazwy i nr budynku z buildera. */
+  nowaJednostka: DaneNowejJednostki;
+  /** Komunikaty walidacji pól obowiązkowych (dev 23.11.2026). */
+  komunikaty: {
+    nazwaPelna: string;
+    obszar: string;
+    ulica: string;
+    kodPocztowy: string;
+    uzasadnienieKosztow: string;
+  };
+  regionJt: string;
+  typJt: string;
+  /** Rodzaj zgłoszenia w „Moje zgłoszenia” (kolumna „Rodzaj zgł.”). */
+  rodzajWMoichZgloszeniach: string;
+  /** Rodzaj zgłoszenia na podglądzie („Rodzaj zgłoszenia”). */
+  rodzajWPodgladzie: string;
+  /** Opcja „brak” listy „Pion*” i jej prezentacja w ścieżce struktury podglądu. */
+  pionBrak: string;
+  prezentacjaPionuBrak: string;
+  /** Plik z `src/data/pliki`. */
+  plikZalacznika: string;
+  /** Data utworzenia wsteczna i przyszła – dni od dziś (TC-359, TC-360). */
+  dniDataWsteczna: number;
+  dniDataPrzyszla: number;
+  etykiety: { nazwaKrotka: string; dataUtworzenia: string; rodzajZgloszenia: string };
+}
+
+/** Dane stałe TS_29 – zgłoszenie utworzenia KOC z jednostkami wewnętrznymi i bez. */
+export interface DaneTs29 {
+  nowaJednostka: DaneNowejJednostki;
+  typKafelka: string;
+  /** Liczba jednostek wewnętrznych w TC-219. */
+  liczbaJednostekTc219: number;
+  /** Wzorzec komunikatu pola wymaganego ([ZAŁOŻENIE] – treści dla KOC niezweryfikowane). */
+  wzorzecKomunikatuWymaganego: string;
+  /** Adres KOC i nr lokalu jednostki wewnętrznej (TC-217). */
+  tc217: { adres: DaneNowejJednostki; nrLokaluJednostkiWewnetrznej: string };
+}
+
+/** Dane stałe TS_30 – zgłoszenie utworzenia SJO. */
+export interface DaneTs30 {
+  nowaJednostka: DaneNowejJednostki;
+  typKafelka: string;
+  /** Typ jednostki na podglądzie zgłoszenia. */
+  typJednostki: string;
+  komunikatBrakuUzasadnienia: string;
+  /** Fragmenty pytań jednostki wewnętrznej widoczne na podglądzie (PS, MPK kosztowy, O-ZSI, statystyczna). */
+  pytaniaJednostkiWewnetrznej: string[];
+}
+
+/** Dane stałe TS_37 – poufność zmian i jednostek z datą przyszłą. */
+export interface DaneTs37 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  /** Data obowiązywania D = jutro. */
+  dniDoZmiany: number;
+  /** Pole „Nazwa” w sekcji „Zmiany do wprowadzenia” podglądu. */
+  poleNazwyWPodgladzie: string;
+  etykietaZmianaObowiazujeOd: string;
+  statusJednostkiZmianaZaplanowana: string;
+}
+
+/** Dane stałe TS_47 – oddziały w likwidacji. */
+export interface DaneTs47 {
+  filtryOddzialuWLikwidacji: UstawieniaFiltrow;
+  /** Opis kafelka „Oddziały w likwidacji” (dev 23.11.2026: „Najbliższy koniec okresu: …”). */
+  opisKafelka: string;
+}
+
+/** Dane stałe TS_49 – lista „Moje zgłoszenia” i numeracja zgłoszeń. */
+export interface DaneTs49 {
+  filtryAktywnejJt: UstawieniaFiltrow;
+  dniDoZmiany: number;
+  /** Wzorzec numeru zgłoszenia (karta jednostki, historia zmian: „ZG/<rok>/<4 cyfry>”). */
+  wzorzecNumeru: string;
 }

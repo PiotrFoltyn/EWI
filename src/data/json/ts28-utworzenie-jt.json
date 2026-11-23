@@ -1,0 +1,31 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "komunikaty": {
+    "nazwaPelna": "Podaj nazwę pełną jednostki.",
+    "obszar": "Wybierz obszar.",
+    "ulica": "Podaj ulicę.",
+    "kodPocztowy": "Podaj kod pocztowy w formacie 00-000.",
+    "uzasadnienieKosztow": "Podaj uzasadnienie kosztów."
+  },
+  "regionJt": "Centrala",
+  "typJt": "Jednostka techniczna",
+  "rodzajWMoichZgloszeniach": "Utworzenie",
+  "rodzajWPodgladzie": "Dodanie nowej jednostki",
+  "pionBrak": "Brak",
+  "prezentacjaPionuBrak": "—",
+  "plikZalacznika": "zalacznik-testowy.pdf",
+  "dniDataWsteczna": -30,
+  "dniDataPrzyszla": 30,
+  "etykiety": {
+    "nazwaKrotka": "Nazwa krótka (skrót)",
+    "dataUtworzenia": "Data utworzenia",
+    "rodzajZgloszenia": "Rodzaj zgłoszenia"
+  }
+}

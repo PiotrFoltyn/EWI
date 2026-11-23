@@ -1,0 +1,170 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "dniDoZmiany": 1,
+  "komentarz": "Komentarz testowy do powiadomienia",
+  "przypadki": [
+    {
+      "id": "TC-170",
+      "nazwa": "Mail do zgłaszającego – status „Zarejestrowane”",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": true,
+      "regresja": true,
+      "przejscie": "zlozenie",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail z numerem, statusem „Zarejestrowane”, działaniem i linkiem; treść potwierdza złożenie."
+    },
+    {
+      "id": "TC-171",
+      "nazwa": "Mail do zgłaszającego – status „W realizacji”",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "przejscie": "przejecie",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail ze statusem „W realizacji” i obsługującym administratorem."
+    },
+    {
+      "id": "TC-172",
+      "nazwa": "Mail do zgłaszającego – status „Zwrócone do poprawy”",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "przejscie": "zwrot",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail ze statusem „Zwrócone do poprawy” i komentarzem administratora."
+    },
+    {
+      "id": "TC-173",
+      "nazwa": "Mail do zgłaszającego – status „Zarejestrowane po poprawie”",
+      "priorytet": "sredni",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": false,
+      "przejscie": "ponowneWyslanie",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail ze statusem „Zarejestrowane”; treść potwierdza ponowne wysłanie."
+    },
+    {
+      "id": "TC-174",
+      "nazwa": "Mail do zgłaszającego – status „Odrzucone”",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "przejscie": "odrzucenie",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail ze statusem „Odrzucone” i uzasadnieniem odrzucenia."
+    },
+    {
+      "id": "TC-175",
+      "nazwa": "Mail do zgłaszającego – status „Zaakceptowane”",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "przejscie": "akceptacja",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail ze statusem „Zaakceptowane”; zmiana nastąpi w kolejnym kroku."
+    },
+    {
+      "id": "TC-176",
+      "nazwa": "Mail do zgłaszającego – status „Zakończone”",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "przejscie": "zakonczenie",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail ze statusem „Zakończone”, numerami MPK, PS, O-ZSI i datą obowiązywania."
+    },
+    {
+      "id": "TC-177",
+      "nazwa": "Mail do zgłaszającego – status „Wycofane”",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "przejscie": "wycofanie",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail ze statusem „Wycofane”; treść potwierdza wycofanie."
+    },
+    {
+      "id": "TC-178",
+      "nazwa": "Mail do grupy Akceptujących koszty",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "oczekiwanyMail": "Każdy członek grupy „Akceptujący koszty”: mail o zadaniu; zgłaszający: mail ze statusem „Akceptacja kosztów” (K-04 / P-33).",
+      "blokada": "Brak grupy „Akceptujący koszty” z 2 kontami i skrzynkami na dev."
+    },
+    {
+      "id": "TC-179",
+      "nazwa": "Mail do zgłaszającego po akceptacji kosztów",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "oczekiwanyMail": "Zgłaszający: mail o akceptacji kosztów i statusie „Zarejestrowane”.",
+      "blokada": "Brak konta „Akceptujący koszty” na dev."
+    },
+    {
+      "id": "TC-180",
+      "nazwa": "Mail do zgłaszającego po odrzuceniu kosztów",
+      "priorytet": "wysoki",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": true,
+      "oczekiwanyMail": "Zgłaszający: mail ze statusem „Odrzucone” i komentarzem akceptującego.",
+      "blokada": "Brak konta „Akceptujący koszty” na dev."
+    },
+    {
+      "id": "TC-181",
+      "nazwa": "Mail do grupy administratorów po akceptacji kosztów",
+      "priorytet": "sredni",
+      "rodzaj": "negatywny",
+      "smoke": false,
+      "regresja": false,
+      "oczekiwanyMail": "Każdy członek grupy „Administrator”: mail o zgłoszeniu do przejęcia (P-33, interpretacja P-56 – otwarte).",
+      "blokada": "Brak konta „Akceptujący koszty” i drugiego administratora na dev; P-56 otwarte."
+    },
+    {
+      "id": "TC-182",
+      "nazwa": "Brak maila, gdy status się nie zmienia",
+      "priorytet": "sredni",
+      "rodzaj": "negatywny",
+      "smoke": false,
+      "regresja": false,
+      "przejscie": "anulowanieZwrotu",
+      "oczekiwanyMail": "Zgłaszający: brak nowego maila po anulowaniu okna zwrotu."
+    },
+    {
+      "id": "TC-183",
+      "nazwa": "Link w mailu otwiera właściwe zgłoszenie",
+      "priorytet": "sredni",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": false,
+      "przejscie": "zwrot",
+      "oczekiwanyMail": "Link z maila „Zwrócone do poprawy” otwiera podgląd tego zgłoszenia z komentarzem administratora."
+    },
+    {
+      "id": "TC-184",
+      "nazwa": "Jeden mail przy jednej zmianie statusu",
+      "priorytet": "sredni",
+      "rodzaj": "pozytywny",
+      "smoke": false,
+      "regresja": false,
+      "przejscie": "przejecie",
+      "oczekiwanyMail": "Zgłaszający: dokładnie jeden mail po przejęciu, bez duplikatów."
+    },
+    {
+      "id": "TC-358",
+      "nazwa": "Brak maila do administratorów przy zgłoszeniu bez akceptacji kosztów",
+      "priorytet": "sredni",
+      "rodzaj": "negatywny",
+      "smoke": false,
+      "regresja": false,
+      "przejscie": "zlozenie",
+      "oczekiwanyMail": "Członkowie grupy „Administrator”: brak maila po złożeniu zgłoszenia bez akceptacji kosztów (P-56 – otwarte)."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "dniDoZmiany": 1,
+  "komentarzZwrotu": "Nazwa przekracza 40 znaków – prosimy o skrócenie",
+  "komunikatBrakuKomentarza": "Wpisz komentarz.",
+  "komunikatBrakuUzasadnienia": "Podaj uzasadnienie zgłoszenia.",
+  "komunikatWyslaniaPonownie": "Zgłoszenie zostało wysłane ponownie.",
+  "brakWartosci": "—",
+  "zdarzeniaHistorii": {
+    "zlozenie": "Złożenie zgłoszenia",
+    "przejecie": "Zarejestrowane → W realizacji",
+    "zwrot": "W realizacji → Zwrócone do poprawy",
+    "ponowneWyslanie": "Zwrócone do poprawy → Zarejestrowane"
+  },
+  "akcjeZglaszajacego": ["Popraw i wyślij ponownie", "Wycofaj zgłoszenie"]
+}

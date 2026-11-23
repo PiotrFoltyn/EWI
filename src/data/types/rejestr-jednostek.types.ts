@@ -37,3 +37,14 @@ export interface DaneTs03 {
   tc15: { filtry: UstawieniaFiltrow; komunikatBrakuWynikow: string };
   tc16: { filtry: UstawieniaFiltrow; wartoscPustegoFiltra: string };
 }
+
+/** Dane stałe TS_48 – Rejestr jednostek: lista, filtry i paginacja. */
+export interface DaneTs48 {
+  statusAktywna: string;
+  statusZlikwidowana: string;
+  /** Domyślna liczba wierszy na stronie i wartość po zmianie (opcja listy „Ilość wierszy na stronie”). */
+  wierszyDomyslnie: number;
+  wierszyPoZmianie: string;
+  /** Fraza wyszukiwania po nazwie krótkiej (TC-343). */
+  nazwaKrotka: string;
+}

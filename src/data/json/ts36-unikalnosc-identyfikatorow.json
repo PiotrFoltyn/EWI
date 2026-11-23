@@ -1,0 +1,27 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "istniejaca": { "jo1": "1C1", "ozsi": "Y692", "ps": "9171" },
+  "filtryZlikwidowanejJt": { "typJednostki": "Jednostka techniczna", "status": "Zlikwidowana" },
+  "filtryJtRegionuB": { "typJednostki": "Jednostka techniczna", "status": "Aktywna", "region": "B" },
+  "literaRegionuB": "B",
+  "dniDoZmiany": 1,
+  "psNiedozwolony": "12345",
+  "jo1Niepelny": "T1",
+  "literaOzsiNiezgodna": "Z",
+  "wzorceKomunikatow": {
+    "mpkUzywany": "MPK.*(używan|istnieje|zajęt|przypisan)",
+    "mpkZlikwidowanej": "zlikwidowan",
+    "ozsiUzywany": "O-ZSI.*(używan|istnieje|zajęt|przypisan)",
+    "psUzywany": "PS.*(używan|istnieje|zajęt|przypisan)",
+    "formatPs": "format",
+    "dlugoscMpk": "(8 znak|długoś)",
+    "pierwszyZnakOzsi": "pierwsz.*znak"
+  }
+}

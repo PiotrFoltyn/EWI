@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { JednostkiWewnetrzneComponent } from '../components/jednostki-wewnetrzne.component';
 import { KalendarzComponent } from '../components/kalendarz.component';
 import { escapujRegex } from '../utils/wzorce';
 import { BasePage } from './base.page';
@@ -24,9 +25,31 @@ export enum PoleZmiany {
 }
 
 /**
+ * Dane nowej jednostki w formularzu utworzenia (etykiety pól jak w formularzu JT, dev 23.11.2026).
+ * Pole pominięte = pozostaje puste (testy pól obowiązkowych).
+ */
+export interface DaneNowejJednostki {
+  nazwaPelna?: string;
+  nazwaDluga?: string;
+  nazwaKrotka?: string;
+  /** Opcja listy „Obszar*”. */
+  obszar?: string;
+  /** Opcja listy „Pion*” (domyślnie „Brak” – jednostka bezpośrednio pod obszarem). */
+  pion?: string;
+  /** Opcja listy „Adres siedziby – przedrostek*” (np. „ul.”). */
+  przedrostek?: string;
+  ulica?: string;
+  nrBudynku?: string;
+  nrLokalu?: string;
+  kodPocztowy?: string;
+  miasto?: string;
+}
+
+/**
  * Formularz zgłoszenia jednostki (`/EWI/Request?RequestId=0…`) – utworzenie, zmiana lub likwidacja.
  * Otwierany z dashboardu („Nowe zgłoszenie – …”) albo z karty jednostki („Zgłoś zmianę” / „Zgłoś likwidację”) –
  * wtedy jednostka i rodzaj są ustawione. Po wysłaniu aplikacja przechodzi do podglądu zgłoszenia.
+ * Ten sam formularz (z zablokowanym rodzajem) służy do poprawy zgłoszenia zwróconego do poprawy – „Wyślij ponownie”.
  */
 export class ZgloszeniePage extends BasePage {
   readonly rodzajZgloszenia: Locator;
@@ -54,6 +77,39 @@ export class ZgloszeniePage extends BasePage {
   readonly komunikat: Locator;
   /** Link nawigacji formularza do sekcji wyboru pól – pojawia się dopiero po wybraniu jednostki do zmiany. */
   readonly linkWyboruPol: Locator;
+  /** Pola formularza utworzenia (rodzaj „Utworzenie”). */
+  readonly nazwaPelna: Locator;
+  readonly nazwaDluga: Locator;
+  readonly nazwaKrotka: Locator;
+  /** „Typ jednostki” – podstawiony z kafelka i zablokowany. */
+  readonly typJednostki: Locator;
+  /** „Region” – podstawiony („Centrala” dla JT) i zablokowany. */
+  readonly region: Locator;
+  readonly obszar: Locator;
+  readonly pion: Locator;
+  readonly przedrostek: Locator;
+  readonly ulica: Locator;
+  readonly nrBudynku: Locator;
+  readonly nrLokalu: Locator;
+  readonly kodPocztowy: Locator;
+  readonly miasto: Locator;
+  /**
+   * „Data utworzenia*”. Pole kalendarza ma etykietę, ale jest ukryte w dostępności (`aria-hidden`) – stąd `getByLabel`.
+   * Dev 23.11.2026: pole zablokowane (zawsze dziś), mimo P-39 – patrz TC-359 / TC-360.
+   */
+  readonly dataUtworzenia: KalendarzComponent;
+  /** „Uzasadnienie kosztów *” – widoczne po odpowiedzi „Tak” na pytanie o ewidencję kosztów. */
+  readonly uzasadnienieKosztow: Locator;
+  /** Informacja „Akceptujący koszty – Zgłoszenie trafi najpierw do akceptującego koszty…” (odpowiedź „Tak”). */
+  readonly informacjaAkceptacjiKosztow: Locator;
+  /** Etykieta „Załącznik dla akceptującego koszty (opcjonalnie)” (odpowiedź „Tak”). */
+  readonly etykietaZalacznikaKosztow: Locator;
+  /**
+   * Pole pliku załącznika dla akceptującego koszty – ukryte `input[type=file]` w kontenerze etykiety (jak `poleZalacznika`).
+   */
+  readonly poleZalacznikaKosztow: Locator;
+  /** Sekcja jednostek wewnętrznych (formularz utworzenia KOC / SJO). */
+  readonly jednostkiWewnetrzne: JednostkiWewnetrzneComponent;
 
   /**
    * @param page - strona z otwartym formularzem zgłoszenia
@@ -71,10 +127,38 @@ export class ZgloszeniePage extends BasePage {
     this.uzasadnienie = main.getByRole('textbox', { name: 'Uzasadnienie zgłoszenia*' });
     this.ewidencjaKosztowTak = main.getByRole('radio', { name: 'Tak' });
     this.ewidencjaKosztowNie = main.getByRole('radio', { name: 'Nie' });
-    this.przyciskWyslij = main.getByRole('button', { name: 'Wyślij zgłoszenie' });
+    // Nowe zgłoszenie: „Wyślij zgłoszenie”; poprawa zgłoszenia zwróconego do poprawy: „Wyślij ponownie”.
+    this.przyciskWyslij = main.getByRole('button', { name: /^Wyślij (zgłoszenie|ponownie)$/ });
     this.przyciskAnuluj = main.getByRole('button', { name: 'Anuluj', exact: true });
     this.oknoAnulowania = page.getByRole('dialog').filter({ hasText: 'Anulować zgłoszenie?' });
-    this.poleZalacznika = main.locator('input[type=file]');
+    // Przy odpowiedzi „Tak” o kosztach są dwa pola plików – ogólny załącznik („Cel / podstawa”) jest ostatni.
+    this.poleZalacznika = main.locator('input[type=file]').last();
+    this.nazwaPelna = main.getByRole('textbox', { name: 'Nazwa pełna*' });
+    this.nazwaDluga = main.getByRole('textbox', { name: 'Nazwa długa*' });
+    this.nazwaKrotka = main.getByRole('textbox', { name: 'Nazwa krótka (skrót)*' });
+    this.typJednostki = main.getByRole('combobox', { name: 'Typ jednostki' });
+    this.region = main.getByRole('textbox', { name: 'Region' });
+    this.obszar = main.getByRole('combobox', { name: 'Obszar*' });
+    this.pion = main.getByRole('combobox', { name: 'Pion*' });
+    this.przedrostek = main.getByRole('combobox', { name: 'Adres siedziby – przedrostek*' });
+    this.ulica = main.getByRole('textbox', { name: 'Ulica*' });
+    this.nrBudynku = main.getByRole('textbox', { name: 'Nr budynku*' });
+    this.nrLokalu = main.getByRole('textbox', { name: 'Nr lokalu (opcjonalnie)' });
+    this.kodPocztowy = main.getByRole('textbox', { name: 'Kod pocztowy*' });
+    this.miasto = main.getByRole('textbox', { name: 'Miasto*' });
+    this.dataUtworzenia = new KalendarzComponent(page, main.getByLabel('Data utworzenia', { exact: true }));
+    this.uzasadnienieKosztow = main.getByRole('textbox', { name: 'Dlaczego MPK ma służyć do ewidencji kosztów?' });
+    this.informacjaAkceptacjiKosztow = main.getByRole('status').filter({ hasText: 'Akceptujący koszty' });
+    this.etykietaZalacznikaKosztow = main.getByText('Załącznik dla akceptującego koszty (opcjonalnie)', {
+      exact: true,
+    });
+    this.poleZalacznikaKosztow = main
+      .locator('div')
+      .filter({ has: this.etykietaZalacznikaKosztow })
+      .filter({ has: page.locator('input[type=file]') })
+      .last()
+      .locator('input[type=file]');
+    this.jednostkiWewnetrzne = new JednostkiWewnetrzneComponent(page);
     this.brakWynikowWyszukiwania = page
       .getByRole('listbox')
       .filter({ visible: true })
@@ -238,6 +322,59 @@ export class ZgloszeniePage extends BasePage {
     // sprzątania (`zgloszeniaDoWycofania`), zanim jakakolwiek asercja podglądu mogłaby przerwać test.
     await expect(this.page).toHaveURL(/RequestId=[1-9]\d*/);
     return new PodgladZgloszeniaPage(this.page);
+  }
+
+  /**
+   * Wysyła ponownie poprawione zgłoszenie („Wyślij ponownie”) i czeka na zamknięcie formularza – aplikacja wraca do
+   * podglądu pod tym samym adresem. Uzasadnienie pozostaje z pierwotnego zgłoszenia.
+   * @returns podgląd zgłoszenia po ponownym wysłaniu
+   */
+  async wyslijPonownie(): Promise<PodgladZgloszeniaPage> {
+    await this.przyciskWyslij.click();
+    await expect(this.przyciskWyslij).toBeHidden();
+    const podglad = new PodgladZgloszeniaPage(this.page);
+    await podglad.expectLoaded();
+    return podglad;
+  }
+
+  /**
+   * Wypełnia pola formularza utworzenia podane w danych (pominięte zostają puste).
+   * @param dane - dane nowej jednostki
+   */
+  async wypelnijNowaJednostke(dane: DaneNowejJednostki): Promise<void> {
+    const pola: [Locator, string | undefined][] = [
+      [this.nazwaPelna, dane.nazwaPelna],
+      [this.nazwaDluga, dane.nazwaDluga],
+      [this.nazwaKrotka, dane.nazwaKrotka],
+      [this.ulica, dane.ulica],
+      [this.nrBudynku, dane.nrBudynku],
+      [this.nrLokalu, dane.nrLokalu],
+      [this.kodPocztowy, dane.kodPocztowy],
+      [this.miasto, dane.miasto],
+    ];
+    for (const [pole, wartosc] of pola) {
+      if (wartosc !== undefined) {
+        await pole.fill(wartosc);
+      }
+    }
+    const listy: [Locator, string | undefined][] = [
+      [this.obszar, dane.obszar],
+      [this.pion, dane.pion],
+      [this.przedrostek, dane.przedrostek],
+    ];
+    for (const [lista, opcja] of listy) {
+      if (opcja !== undefined) {
+        await lista.selectOption(opcja);
+      }
+    }
+  }
+
+  /**
+   * Dodaje plik jako załącznik dla akceptującego koszty (sekcja „Koszty”, odpowiedź „Tak”).
+   * @param sciezka - ścieżka pliku
+   */
+  async dodajZalacznikKosztow(sciezka: string): Promise<void> {
+    await this.poleZalacznikaKosztow.setInputFiles(sciezka);
   }
 
   /** Próbuje wysłać formularz w obecnym stanie (bez czekania na podgląd) – do testów walidacji. */

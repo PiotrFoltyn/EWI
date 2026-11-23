@@ -65,7 +65,9 @@ export interface FixturesEwi {
   /**
    * Adresy zgłoszeń Użytkownika podstawowego, które w teście mógł przejąć Administrator. Po teście Administrator
    * zwraca przejęte do poprawy, a zgłaszający (Użytkownik podstawowy) je wycofuje – niezależnie od roli pliku spec.
-   * Zgłoszeń zaakceptowanych i zakończonych nie da się już zamknąć – zostają.
+   * Zaakceptowane Administrator realizuje (zapis kończy zgłoszenie – jednostka dostaje zmianę z testu), a złożone
+   * przez siebie – wycofuje.
+   * Zakończonych, odrzuconych i wycofanych nie trzeba zamykać.
    */
   zgloszeniaDoZamkniecia: string[];
   /**
@@ -74,6 +76,12 @@ export interface FixturesEwi {
    * @returns funkcja zwracająca załadowany dashboard zalogowanej roli
    */
   dashboardRoli: (rola: Rola) => Promise<DashboardPage>;
+  /**
+   * Dashboard w nowym kontekście z nową sesją roli (logowanie przez ekran logowania, sesja nie jest zapisywana).
+   * Do testów, które kończą sesję (np. „Wyloguj”) – nie unieważniają sesji współdzielonej przez worker.
+   * @returns funkcja zwracająca dashboard świeżo zalogowanej roli
+   */
+  dashboardOdrebnejSesji: (rola: Rola) => Promise<DashboardPage>;
 }
 
 const KOMENTARZ_WYCOFANIA = 'Wycofanie po teście automatycznym (sprzątanie danych dev)';
@@ -204,6 +212,22 @@ export const test = base.extend<FixturesEwi, OpcjeEwi & FixturesWorkeraEwi>({
     { title: 'dashboard drugiej roli' },
   ],
 
+  dashboardOdrebnejSesji: [
+    async ({ browser }, use, testInfo) => {
+      const konteksty: BrowserContext[] = [];
+      await use(async (rola) => {
+        const { baseURL, locale, timezoneId } = testInfo.project.use;
+        const kontekst = await browser.newContext({ baseURL, locale, timezoneId });
+        konteksty.push(kontekst);
+        const loginPage = new LoginPage(await kontekst.newPage());
+        await loginPage.goto();
+        return loginPage.zaloguj(pobierzKonto(rola));
+      });
+      await Promise.all(konteksty.map((kontekst) => kontekst.close()));
+    },
+    { title: 'odrębna sesja roli' },
+  ],
+
   zgloszeniaDoWycofania: [
     async ({ page }, use) => {
       const adresy: string[] = [];
@@ -237,12 +261,18 @@ export const test = base.extend<FixturesEwi, OpcjeEwi & FixturesWorkeraEwi>({
           try {
             const page = await kontekst.newPage();
             await page.goto(adres);
-            const podglad = new PodgladZgloszeniaPage(page);
+            let podglad = new PodgladZgloszeniaPage(page);
             await podglad.expectLoaded();
             if (rola === Rola.Administrator && (await podglad.przyciskZwrocDoPoprawy.isVisible())) {
               await podglad.zwrocDoPoprawy(KOMENTARZ_WYCOFANIA);
+              podglad = await podglad.otworzPonownie();
             }
-            if (rola === Rola.UzytkownikPodstawowy && (await podglad.przyciskWycofaj.isVisible())) {
+            // Zaakceptowanego nie da się zwrócić ani wycofać – realizacja (zapis = zakończenie) odblokowuje jednostkę.
+            if (rola === Rola.Administrator && (await podglad.przyciskPrzejdzDoZmianyDanych.isVisible())) {
+              await (await podglad.przejdzDoZmianyDanych()).zapiszZmianyWJednostce();
+            }
+            // Wycofuje zgłaszający – Użytkownik podstawowy albo Administrator, gdy sam złożył zgłoszenie.
+            if (await podglad.przyciskWycofaj.isVisible()) {
               await podglad.wycofaj(KOMENTARZ_WYCOFANIA);
             }
           } finally {

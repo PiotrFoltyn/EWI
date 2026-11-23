@@ -1,0 +1,26 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "dniDoZmiany": 1,
+  "komentarzZwrotu": "Uzupełnij uzasadnienie zgłoszenia",
+  "zdarzeniaPelnegoObiegu": [
+    "Złożenie zgłoszenia",
+    "Zarejestrowane → W realizacji",
+    "W realizacji → Zwrócone do poprawy",
+    "Zwrócone do poprawy → Zarejestrowane",
+    "Zarejestrowane → W realizacji",
+    "W realizacji → Zaakceptowane",
+    "Zaakceptowane → Zakończone"
+  ],
+  "zdarzeniaAdministratora": [
+    "Zarejestrowane → W realizacji",
+    "W realizacji → Zwrócone do poprawy",
+    "W realizacji → Zaakceptowane",
+    "Zaakceptowane → Zakończone"
+  ],
+  "zdarzeniaZglaszajacego": ["Złożenie zgłoszenia", "Zwrócone do poprawy → Zarejestrowane"],
+  "wzorzecDatyZGodzina": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$",
+  "tekstEdycji": "EDYCJA"
+}

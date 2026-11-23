@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Górne menu aplikacji widoczne po zalogowaniu (pozycje zależą od roli). */
 export class MenuGlowne {
@@ -7,6 +7,13 @@ export class MenuGlowne {
   readonly raporty: Locator;
   readonly zarzadzanie: Locator;
   readonly wyloguj: Locator;
+  /** Wszystkie pozycje menu – do sprawdzenia pełnego układu menu roli. */
+  readonly pozycje: Locator;
+  /**
+   * Pasek nagłówka z danymi zalogowanego użytkownika (login i rola, np. „EWI_Admin Administrator (BRS)”).
+   * To cała nawigacja – login i rola nie mają osobnych ról dostępności; sprawdzaj `toContainText`.
+   */
+  readonly pasekUzytkownika: Locator;
   private readonly menu: Locator;
 
   /**
@@ -20,6 +27,14 @@ export class MenuGlowne {
     this.raporty = menu.getByRole('menuitem', { name: 'Raporty' });
     this.zarzadzanie = menu.getByRole('menuitem', { name: 'Zarządzanie' });
     this.wyloguj = menu.getByRole('link', { name: 'Wyloguj' });
+    this.pozycje = menu.getByRole('menuitem');
+    this.pasekUzytkownika = menu;
+  }
+
+  /** Klika „Wyloguj” i czeka, aż pasek zalogowanego użytkownika zniknie (aplikacja wraca do ekranu logowania). */
+  async wylogujSie(): Promise<void> {
+    await this.wyloguj.click();
+    await expect(this.wyloguj).toBeHidden();
   }
 
   /**

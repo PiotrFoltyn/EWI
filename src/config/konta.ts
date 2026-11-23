@@ -9,6 +9,8 @@ export interface Konto {
 const PREFIKSY_ZMIENNYCH: Record<Rola, string> = {
   [Rola.Administrator]: 'EWI_ADMINISTRATOR',
   [Rola.UzytkownikPodstawowy]: 'EWI_UZYTKOWNIK_PODSTAWOWY',
+  [Rola.ZglaszajacyKocSjoPion]: 'EWI_ZGLASZAJACY_KOC_SJO_PION',
+  [Rola.AkceptujacyKoszty]: 'EWI_AKCEPTUJACY_KOSZTY',
 };
 
 /**

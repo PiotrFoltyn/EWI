@@ -1,0 +1,21 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "dniDoZmiany": 1,
+  "typyKocSjoPion": ["KOC", "SJO", "Pion"],
+  "typOddzial": "Oddział",
+  "tytulZgloszenOtwartych": "Zgłoszenia otwarte",
+  "kolumnyZgloszenOtwartych": ["Pobrane przez", "Czas obsługi"],
+  "akcjeAkceptacjiKosztow": ["Pobierz do obsługi", "Akceptuj koszty", "Odrzuć"],
+  "adresFormularzaOddzialu": "Request?RequestId=0&UnitTypeCode=ODD&PresetOperationCode=Create",
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  }
+}

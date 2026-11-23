@@ -1,0 +1,23 @@
+{
+  "nowaJednostka": {
+    "obszar": "Obszar Operacji",
+    "pion": "Brak",
+    "przedrostek": "ul.",
+    "ulica": "Testowa",
+    "kodPocztowy": "00-805",
+    "miasto": "Warszawa"
+  },
+  "typKafelka": "KOC",
+  "liczbaJednostekTc219": 12,
+  "wzorzecKomunikatuWymaganego": "^(Podaj|Wybierz|Zaznacz|Odpowiedz)",
+  "tc217": {
+    "adres": {
+      "przedrostek": "ul.",
+      "ulica": "Puławska",
+      "nrBudynku": "15",
+      "kodPocztowy": "02-515",
+      "miasto": "Warszawa"
+    },
+    "nrLokaluJednostkiWewnetrznej": "12"
+  }
+}

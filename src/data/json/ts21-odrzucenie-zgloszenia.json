@@ -1,0 +1,13 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "dniDoZmiany": 1,
+  "dniDoLikwidacji": 30,
+  "uzasadnienieOdrzucenia": "Zgłoszenie niezasadne – jednostka pozostaje bez zmian",
+  "komunikatBrakuKomentarza": "Wpisz komentarz.",
+  "komunikatOdrzucenia": "Zgłoszenie odrzucone.",
+  "zdarzenieOdrzucenia": "W realizacji → Odrzucone",
+  "statusJednostkiAktywna": "Aktywna"
+}

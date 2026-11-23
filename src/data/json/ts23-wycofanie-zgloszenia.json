@@ -1,0 +1,14 @@
+{
+  "filtryAktywnejJt": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna"
+  },
+  "dniDoZmiany": 1,
+  "dniDoLikwidacji": 30,
+  "komentarzWycofania": "Wycofuję – zgłoszenie złożone omyłkowo",
+  "komentarzZwrotu": "Uzupełnij uzasadnienie zgłoszenia",
+  "zdarzenieWycofaniaZarejestrowanego": "Zarejestrowane → Wycofane",
+  "zdarzenieWycofaniaZwroconego": "Zwrócone do poprawy → Wycofane",
+  "wzorzecNieodwracalnosci": "nie można (go )?cofnąć|nieodwracaln",
+  "statusJednostkiAktywna": "Aktywna"
+}
