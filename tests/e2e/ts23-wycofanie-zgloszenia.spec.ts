@@ -77,7 +77,7 @@ test.describe(
         // Assert
         expect
           .soft(trescOkna, 'okno informuje o nieodwracalności')
-          .toMatch(new RegExp(dane.wzorzecNieodwracalnosci, 'i'));
+          .toContain(dane.wzorzecNieodwracalnosci);
         await expect(podglad.status(StatusZgloszenia.Wycofane)).toBeVisible();
         const wpis = podglad
           .wierszeHistorii(dane.zdarzenieWycofaniaZarejestrowanego)

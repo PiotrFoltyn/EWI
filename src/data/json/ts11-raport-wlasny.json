@@ -7,27 +7,28 @@
     "ozsi": "Identyfikator Jednostki O-ZSI",
     "dataObowiazywania": "Data obowiązywania od"
   },
-  "okresZmian": {
-    "od": "2026-11-13"
-  },
   "tc57": {
+    "od": "2026-11-13",
     "nazwa": "DEPARTAMENT BANKOWOŚCI ZAGRANICZNEJ i INSTYTUCJONALNEJ"
   },
   "tc58": {
+    "od": "2026-11-13",
     "ps": "9163"
   },
   "tc59": {
+    "od": "2026-11-13",
     "mpk": "Y2D10000"
   },
   "tc60": {
+    "od": "2026-11-13",
     "ozsi": "Y370"
   },
   "tc61": {
     "od": "2026-11-14"
   },
   "tc62": {
-    "nazwa": "DEPARTAMENT BANKOWOŚCI ZAGRANICZNEJ i INSTYTUCJONALNEJ",
-    "od": "2026-11-13"
+    "od": "2026-11-13",
+    "nazwa": "DEPARTAMENT BANKOWOŚCI ZAGRANICZNEJ i INSTYTUCJONALNEJ"
   },
   "tc63": {
     "od": "2020-01-01",

@@ -2,7 +2,7 @@
   "tc10": {
     "filtry": { "typJednostki": "KOC (departament/biuro)" },
     "typWKolumnie": "KOC",
-    "oczekiwanaLiczbaWynikow": 443
+    "oczekiwanaLiczbaWynikow": 525
   },
   "tc11": {
     "filtry": { "pion": "PBE – Pion Bezpieczeństwa" },

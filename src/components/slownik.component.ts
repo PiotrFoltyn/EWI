@@ -62,7 +62,7 @@ export class SlownikComponent {
   ) {
     this.panel = page.getByRole('tabpanel', { name: nazwa, exact: true });
     this.wyszukiwarka = this.panel.getByRole('searchbox', { name: 'Wyszukaj według kodu lub nazwy' });
-    this.przyciskDodaj = this.panel.getByRole('button', { name: 'Dodaj pozycję' });
+    this.przyciskDodaj = this.panel.getByRole('button', { name: 'Dodaj pozycję +' });
     this.wiersze = this.panel.getByRole('row').filter({ has: page.getByRole('gridcell') });
     this.linkiEdytuj = this.panel.getByRole('link', { name: 'Edytuj' });
     this.licznik = this.panel.getByText(/^\d+–\d+ z \d+$/);
@@ -72,7 +72,7 @@ export class SlownikComponent {
     this.poleNazwa = this.okno.getByRole('textbox', { name: 'Nazwa' });
     this.poleZastosowanie = this.okno.getByRole('textbox', { name: 'Zastosowanie' });
     this.polePozycjaAktywna = this.okno.getByRole('checkbox');
-    this.przyciskZatwierdzDodanie = this.okno.getByRole('button', { name: 'Dodaj pozycje' });
+    this.przyciskZatwierdzDodanie = this.okno.getByRole('button', { name: 'Dodaj pozycję' });
     this.przyciskZapisz = this.okno.getByRole('button', { name: 'Zapisz' });
     this.przyciskAnuluj = this.okno.getByRole('button', { name: 'Anuluj' });
     // `.feedback-message` – komunikat OutSystems UI (Feedback Message) bez stałej roli dostępności.

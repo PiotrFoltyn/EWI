@@ -3,7 +3,7 @@ import { Rola } from '../../src/data/rola';
 import { TAGI } from '../../src/data/tagi';
 import type { DaneTs11 } from '../../src/data/types/raporty.types';
 import { expect, test } from '../../src/fixtures';
-import { FiltrAdHoc, RaportStandardowy, type WynikRaportuAdHoc } from '../../src/pages/raporty.page';
+import { RaportStandardowy, type WynikRaportuAdHoc } from '../../src/pages/raporty.page';
 import { czytajArkusz, wierszeDanych, zapiszPobranie } from '../../src/utils/excel';
 import { dzisiejszaDataIso } from '../../src/utils/wzorce';
 import type { TestInfo } from '@playwright/test';
@@ -16,10 +16,12 @@ const { kolumny } = dane;
 // dev 19.11.2026: „Generuj i pobierz raport” nie aktywuje się mimo obu dat (defekt).
 test.use({ rola: Rola.Administrator });
 
-test.describe.configure({ timeout: 240_000 });
+// Generowanie raportu ad hoc jest globalne (jedno naraz, „Generuj raport” zablokowany w trakcie) – testy pliku
+// sekwencyjnie, żeby nie przechwytywały sobie wyników ani nie czekały na cudze zlecenia (dev 24.11.2026).
+test.describe.configure({ mode: 'default', timeout: 300_000 });
 
 const DEFEKT_FILTROW =
-  'DEFEKT (dev 18.11.2026): filtry nazwa / PS / MPK / O-ZSI raportu ad hoc nie zawężają wyniku – z filtrem MPK i O-ZSI plik zawiera zmiany wszystkich jednostek z okresu, z filtrem nazwy plik jest pusty mimo zmiany „Utworzenie” jednostki; listy wyboru MPK i nazwy potrafią nie zwrócić opcji przez kilka minut. Do zgłoszenia zespołowi EWI.';
+  'DEFEKT (dev 18.11.2026, potwierdzony 24.11.2026): filtry nazwa / PS / MPK / O-ZSI raportu ad hoc nie zawężają wyniku – z filtrem MPK Y2D10000 plik zawiera zmiany wszystkich jednostek z okresu (42 141 wierszy), z filtrem nazwy plik jest pusty mimo zmiany „Utworzenie” jednostki. Do zgłoszenia zespołowi EWI.';
 
 const ZALOZENIE_AD_HOC = {
   type: 'założenie',
@@ -46,93 +48,146 @@ async function wierszeRaportu(wynik: WynikRaportuAdHoc, testInfo: TestInfo): Pro
     : [];
 }
 
-/** Przypadki z jednym filtrem z listy – wynik ma zawierać wyłącznie jednostki o wybranej wartości. */
-const PRZYPADKI_FILTRA = [
-  {
-    tc: 'TC-57',
-    nazwa: 'fragmentem nazwy',
-    filtr: FiltrAdHoc.NazwaPelna,
-    wartosc: dane.tc57.nazwa,
-    kolumna: kolumny.nazwa,
-    priorytet: TAGI.priorytet.wysoki,
-    regresja: false,
-  },
-  {
-    tc: 'TC-58',
-    nazwa: 'PS',
-    filtr: FiltrAdHoc.Ps,
-    wartosc: dane.tc58.ps,
-    kolumna: kolumny.ps,
-    priorytet: TAGI.priorytet.sredni,
-    regresja: false,
-  },
-  {
-    tc: 'TC-59',
-    nazwa: 'MPK',
-    filtr: FiltrAdHoc.Mpk,
-    wartosc: dane.tc59.mpk,
-    kolumna: kolumny.mpk,
-    priorytet: TAGI.priorytet.wysoki,
-    regresja: true,
-  },
-  {
-    tc: 'TC-60',
-    nazwa: 'O-ZSI',
-    filtr: FiltrAdHoc.Ozsi,
-    wartosc: dane.tc60.ozsi,
-    kolumna: kolumny.ozsi,
-    priorytet: TAGI.priorytet.sredni,
-    regresja: false,
-  },
-];
+/**
+ * Wiersze raportu, w których kolumna ma inną wartość niż wybrana w filtrze (do 5 – czytelny komunikat błędu).
+ * @param wiersze - wiersze raportu
+ * @param kolumna - nagłówek kolumny z `dane.kolumny`
+ * @param wartosc - wartość wybrana w filtrze
+ * @returns wiersze niespełniające filtra
+ */
+function wierszeZInnaWartoscia(
+  wiersze: Record<string, string>[],
+  kolumna: string,
+  wartosc: string,
+): Record<string, string>[] {
+  return wiersze.filter((wiersz) => wiersz[kolumna] !== wartosc).slice(0, 5);
+}
+
+/**
+ * Daty obowiązywania spoza okresu raportu (do 5 – czytelny komunikat błędu). Daty ISO porównywane jako tekst.
+ * @param wiersze - wiersze raportu
+ * @param od - początek okresu (RRRR-MM-DD)
+ * @param doDnia - koniec okresu (RRRR-MM-DD)
+ * @returns daty poza okresem
+ */
+function datyPozaOkresem(wiersze: Record<string, string>[], od: string, doDnia: string): string[] {
+  return wiersze
+    .map((wiersz) => wiersz[kolumny.dataObowiazywania] ?? '')
+    .filter((dataZmiany) => dataZmiany < od || dataZmiany > doDnia)
+    .slice(0, 5);
+}
 
 test.describe('TS_11 – Raport własny użytkownika', { tag: ['@TS_11', '@BR-RAP-09'] }, () => {
-  for (const przypadek of PRZYPADKI_FILTRA) {
-    test(
-      `${przypadek.tc} Raport własny z filtrem ${przypadek.nazwa}`,
-      {
-        tag: [
-          `@${przypadek.tc}`,
-          przypadek.priorytet,
-          TAGI.rodzaj.pozytywny,
-          TAGI.warstwa.e2e,
-          ...(przypadek.regresja ? [TAGI.kwalifikacja.regresja] : []),
-        ],
-        annotation: [
-          ZALOZENIE_AD_HOC,
-          ...(przypadek.filtr === FiltrAdHoc.NazwaPelna
-            ? [
-                {
-                  type: 'założenie',
-                  description: 'Filtr nazwy to wybór jednostki z listy wyszukiwanej fragmentem nazwy.',
-                },
-              ]
-            : []),
-        ],
-      },
-      async ({ dashboardPage }, testInfo) => {
-        test.fixme(true, DEFEKT_FILTROW);
+  test(
+    'TC-57 Raport własny z filtrem fragmentem nazwy',
+    {
+      tag: ['@TC-57', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e],
+      annotation: [
+        ZALOZENIE_AD_HOC,
+        { type: 'założenie', description: 'Filtr nazwy to wybór jednostki z listy wyszukiwanej fragmentem nazwy.' },
+      ],
+    },
+    async ({ dashboardPage }, testInfo) => {
+      test.fixme(true, DEFEKT_FILTROW);
 
-        // Arrange
-        const raporty = await dashboardPage.otworzRaporty();
+      // Arrange
+      const { od, nazwa } = dane.tc57;
+      const raporty = await dashboardPage.otworzRaporty();
 
-        // Act
-        const wynik = await raporty.generujAdHoc({
-          dataOd: data(dane.okresZmian.od),
-          dataDo: data(dzisiejszaDataIso()),
-          filtry: { [przypadek.filtr]: przypadek.wartosc },
-        });
+      // Act
+      const wynik = await raporty.generujAdHoc({
+        dataOd: data(od),
+        dataDo: data(dzisiejszaDataIso()),
+        filtry: { nazwaPelna: nazwa },
+      });
 
-        // Assert
-        const wiersze = await wierszeRaportu(wynik, testInfo);
-        expect(wiersze.length, 'raport zawiera zmiany jednostki').toBeGreaterThan(0);
-        expect(
-          wiersze.filter((w) => w[przypadek.kolumna] !== przypadek.wartosc).slice(0, 5),
-          `wiersze z innym „${przypadek.kolumna}”`,
-        ).toEqual([]);
-      },
-    );
-  }
+      // Assert
+      const wiersze = await wierszeRaportu(wynik, testInfo);
+      expect(wiersze.length, 'raport zawiera zmiany jednostki').toBeGreaterThan(0);
+      expect(wierszeZInnaWartoscia(wiersze, kolumny.nazwa, nazwa), 'wiersze z inną nazwą').toEqual([]);
+    },
+  );
+
+  test(
+    'TC-58 Raport własny z filtrem PS',
+    {
+      tag: ['@TC-58', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e],
+      annotation: ZALOZENIE_AD_HOC,
+    },
+    async ({ dashboardPage }, testInfo) => {
+      test.fixme(true, DEFEKT_FILTROW);
+
+      // Arrange
+      const { od, ps } = dane.tc58;
+      const raporty = await dashboardPage.otworzRaporty();
+
+      // Act
+      const wynik = await raporty.generujAdHoc({
+        dataOd: data(od),
+        dataDo: data(dzisiejszaDataIso()),
+        filtry: { ps },
+      });
+
+      // Assert
+      const wiersze = await wierszeRaportu(wynik, testInfo);
+      expect(wiersze.length, 'raport zawiera zmiany jednostki').toBeGreaterThan(0);
+      expect(wierszeZInnaWartoscia(wiersze, kolumny.ps, ps), 'wiersze z innym PS').toEqual([]);
+    },
+  );
+
+  test(
+    'TC-59 Raport własny z filtrem MPK',
+    {
+      tag: ['@TC-59', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
+      annotation: ZALOZENIE_AD_HOC,
+    },
+    async ({ dashboardPage }, testInfo) => {
+      test.fixme(true, DEFEKT_FILTROW);
+
+      // Arrange
+      const { od, mpk } = dane.tc59;
+      const raporty = await dashboardPage.otworzRaporty();
+
+      // Act
+      const wynik = await raporty.generujAdHoc({
+        dataOd: data(od),
+        dataDo: data(dzisiejszaDataIso()),
+        filtry: { mpk },
+      });
+
+      // Assert
+      const wiersze = await wierszeRaportu(wynik, testInfo);
+      expect(wiersze.length, 'raport zawiera zmiany jednostki').toBeGreaterThan(0);
+      expect(wierszeZInnaWartoscia(wiersze, kolumny.mpk, mpk), 'wiersze z innym MPK').toEqual([]);
+    },
+  );
+
+  test(
+    'TC-60 Raport własny z filtrem O-ZSI',
+    {
+      tag: ['@TC-60', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e],
+      annotation: ZALOZENIE_AD_HOC,
+    },
+    async ({ dashboardPage }, testInfo) => {
+      test.fixme(true, DEFEKT_FILTROW);
+
+      // Arrange
+      const { od, ozsi } = dane.tc60;
+      const raporty = await dashboardPage.otworzRaporty();
+
+      // Act
+      const wynik = await raporty.generujAdHoc({
+        dataOd: data(od),
+        dataDo: data(dzisiejszaDataIso()),
+        filtry: { ozsi },
+      });
+
+      // Assert
+      const wiersze = await wierszeRaportu(wynik, testInfo);
+      expect(wiersze.length, 'raport zawiera zmiany jednostki').toBeGreaterThan(0);
+      expect(wierszeZInnaWartoscia(wiersze, kolumny.ozsi, ozsi), 'wiersze z innym O-ZSI').toEqual([]);
+    },
+  );
 
   test(
     'TC-61 Raport własny z filtrem datą obowiązywania',
@@ -145,7 +200,7 @@ test.describe('TS_11 – Raport własny użytkownika', { tag: ['@TS_11', '@BR-RA
     },
     async ({ dashboardPage }, testInfo) => {
       // Arrange
-      const od = dane.tc61.od;
+      const { od } = dane.tc61;
       const doDnia = dzisiejszaDataIso();
       const raporty = await dashboardPage.otworzRaporty();
 
@@ -153,10 +208,13 @@ test.describe('TS_11 – Raport własny użytkownika', { tag: ['@TS_11', '@BR-RA
       const wynik = await raporty.generujAdHoc({ dataOd: data(od), dataDo: data(doDnia) });
 
       // Assert
+      expect(wynik.komunikat, 'raport powstał (bez komunikatu o braku danych)').toBeNull();
+      expect(wynik.pobranie?.suggestedFilename(), 'pobrano plik raportu dla okresu').toBe(
+        `Raport ad hoc ${od}-${doDnia}.xlsx`,
+      );
       const wiersze = await wierszeRaportu(wynik, testInfo);
       expect(wiersze.length, 'raport zawiera zmiany z okresu').toBeGreaterThan(0);
-      const poza = wiersze.map((w) => w[kolumny.dataObowiazywania] ?? '').filter((d) => d < od || d > doDnia);
-      expect(poza.slice(0, 5), 'daty obowiązywania poza okresem').toEqual([]);
+      expect(datyPozaOkresem(wiersze, od, doDnia), 'daty obowiązywania poza okresem').toEqual([]);
     },
   );
 
@@ -167,10 +225,10 @@ test.describe('TS_11 – Raport własny użytkownika', { tag: ['@TS_11', '@BR-RA
       annotation: ZALOZENIE_AD_HOC,
     },
     async ({ dashboardPage }, testInfo) => {
-      // Arrange
       test.fixme(true, DEFEKT_FILTROW);
 
-      const { nazwa, od } = dane.tc62;
+      // Arrange
+      const { od, nazwa } = dane.tc62;
       const doDnia = dzisiejszaDataIso();
       const raporty = await dashboardPage.otworzRaporty();
 
@@ -178,15 +236,14 @@ test.describe('TS_11 – Raport własny użytkownika', { tag: ['@TS_11', '@BR-RA
       const wynik = await raporty.generujAdHoc({
         dataOd: data(od),
         dataDo: data(doDnia),
-        filtry: { [FiltrAdHoc.NazwaPelna]: nazwa },
+        filtry: { nazwaPelna: nazwa },
       });
 
       // Assert
       const wiersze = await wierszeRaportu(wynik, testInfo);
-      expect(wiersze.length).toBeGreaterThan(0);
-      expect(wiersze.filter((w) => w[kolumny.nazwa] !== nazwa).slice(0, 5), 'inna nazwa').toEqual([]);
-      const poza = wiersze.map((w) => w[kolumny.dataObowiazywania] ?? '').filter((d) => d < od || d > doDnia);
-      expect(poza.slice(0, 5), 'data poza okresem').toEqual([]);
+      expect(wiersze.length, 'raport zawiera zmiany jednostki').toBeGreaterThan(0);
+      expect(wierszeZInnaWartoscia(wiersze, kolumny.nazwa, nazwa), 'wiersze z inną nazwą').toEqual([]);
+      expect(datyPozaOkresem(wiersze, od, doDnia), 'daty obowiązywania poza okresem').toEqual([]);
     },
   );
 

@@ -1,3 +1,6 @@
+import { dataIso } from '../../src/components/kalendarz.component';
+import { terminZaGodzin } from '../../src/data/builders/plan-generowania.builder';
+import { dataZaDni } from '../../src/data/builders/zgloszenie.builder';
 import * as ts10Dane from '../../src/data/json/ts10-pliki-dla-odbiorcow.json';
 import { Rola } from '../../src/data/rola';
 import { TAGI } from '../../src/data/tagi';
@@ -6,7 +9,7 @@ import { expect, test } from '../../src/fixtures';
 import { EtykietaPola } from '../../src/pages/karta-jednostki.page';
 import { RaportStandardowy } from '../../src/pages/raporty.page';
 import { czytajArkusz, nazwyKolumn, wierszeDanych, zapiszPobranie } from '../../src/utils/excel';
-import { dzisiejszaDataIso } from '../../src/utils/wzorce';
+import { dzisiejszaDataIso, escapujRegex } from '../../src/utils/wzorce';
 
 const dane: DaneTs10 = ts10Dane;
 const { kolumny } = dane;
@@ -21,6 +24,45 @@ const ZALOZENIE_WZORCOW = {
   description:
     'P-11: wzorce od odbiorców – MPK_DICT_2026-10-28.xlsx i „Temat 5013 - 27 10 2026_MPK_ALNOVA.xlsx” (dostarczone 18.11.2026); nagłówki przepisane do ts10-pliki-dla-odbiorcow.json.',
 };
+
+const ZALOZENIE_PLANOWANIA = {
+  type: 'założenie',
+  description:
+    'Plan na termin późniejszy o ok. 3 h (pełna godzina w górę, dev 24.11.2026). Samo wygenerowanie pliku w zaplanowanym terminie – poza zasięgiem testu (weryfikacja manualna: kolumna „Wygenerowano”). Wysyłka do Alnovy zawsze odznaczona, plan anulowany po asercjach.',
+};
+
+/** TC-52 – TC-54: zaplanowanie generowania każdego z plików dla odbiorców na późniejszy termin. */
+const PLANOWANIE: {
+  tc: string;
+  nazwa: string;
+  raport: RaportStandardowy;
+  priorytet: string;
+  okresZmian?: () => { od: Date; do: Date };
+}[] = [
+  {
+    tc: 'TC-52',
+    nazwa: 'Temat 5013 – zaplanowanie generowania na późniejszy termin',
+    raport: RaportStandardowy.Temat5013,
+    priorytet: TAGI.priorytet.sredni,
+  },
+  {
+    tc: 'TC-53',
+    nazwa: 'Zmiany OZSI – zaplanowanie generowania na późniejszy termin',
+    raport: RaportStandardowy.ZmianyOzsi,
+    priorytet: TAGI.priorytet.sredni,
+    // Plik zmian wymaga „Okres zmian od/do” – jak plik nocny: zmiany z poprzedniego dnia.
+    okresZmian: (): { od: Date; do: Date } => ({
+      od: dataZaDni(dane.planowanie.okresZmianDni.od),
+      do: dataZaDni(dane.planowanie.okresZmianDni.do),
+    }),
+  },
+  {
+    tc: 'TC-54',
+    nazwa: 'MPK_DICT – zaplanowanie generowania na późniejszy termin',
+    raport: RaportStandardowy.MpkDict,
+    priorytet: TAGI.priorytet.niski,
+  },
+];
 
 test.describe(
   'TS_10 – Generowanie plików MPK_DICT, Temat 5013 i Zmiany OZSI',
@@ -175,55 +217,63 @@ test.describe(
       },
     );
 
-    // eslint-disable-next-line playwright/expect-expect -- przypadek zablokowany (fixme), bez kroków do automatyzacji
-    test(
-      'TC-52 Temat 5013 – generowanie na wskazany dzień',
-      {
-        tag: ['@TC-52', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, '@KO-21.4'],
-        annotation: { type: 'założenie', description: 'PO-25: „Stan na dzień” dopuszcza datę wsteczną.' },
-      },
-      () => {
-        // TODO [ZAŁOŻENIE]: po zmianie nazwy (TS_13 / TS_22) – ustawić „Stan na dzień” = D-1 i D, porównać NAZWA w obu plikach.
-        test.fixme(
-          true,
-          'Brak danych: na dev nie ma zakończonej zmiany nazwy jednostki z datą obowiązywania D (wymaga obsługi zgłoszenia – TS_13 / TS_22).',
-        );
-      },
-    );
+    for (const przypadek of PLANOWANIE) {
+      test(
+        `${przypadek.tc} ${przypadek.nazwa}`,
+        {
+          tag: [`@${przypadek.tc}`, przypadek.priorytet, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, '@KO-21.4'],
+          annotation: ZALOZENIE_PLANOWANIA,
+        },
+        async ({ dashboardPage }) => {
+          // Arrange
+          const { godzinyDoTerminu, wysylkaDoAlnovy } = dane.planowanie;
+          const { data, godzina } = terminZaGodzin(godzinyDoTerminu);
+          const termin = `${dataIso(data)}, ${godzina}`;
+          const login = await dashboardPage.zalogowanyLogin();
+          const raporty = await dashboardPage.otworzRaporty();
+          const okresZmian = przypadek.okresZmian?.();
 
-    // eslint-disable-next-line playwright/expect-expect -- przypadek zablokowany (fixme), bez kroków do automatyzacji
-    test(
-      'TC-53 Zmiany OZSI – format zgodny z obecnym',
-      { tag: ['@TC-53', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e] },
-      () => {
-        // TODO [ZAŁOŻENIE]: po dostarczeniu wzorca – nagłówki do JSON i asercja jak w TC-48.
-        test.fixme(
-          true,
-          'P-11: brak wzorca pliku Zmiany OZSI zatwierdzonego przez grupę Parametryzacja produkcyjna ZSI.',
-        );
-      },
-    );
+          // Act
+          await raporty.zaplanuj(przypadek.raport, { data, godzina, okresZmian });
 
-    // eslint-disable-next-line playwright/expect-expect -- przypadek zablokowany (fixme), bez kroków do automatyzacji
-    test(
-      'TC-54 Rejestracja wykonania eksportu',
-      { tag: ['@TC-54', TAGI.priorytet.niski, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, '@KO-21.5'] },
-      () => {
-        test.fixme(
-          true,
-          'P-10 (18.11): rejestr eksportów jest w logach OutSystems na żądanie – weryfikacja manualna (wyciąg od administratora systemu).',
-        );
-      },
-    );
+          // Assert
+          await expect(raporty.oknoGenerowania).toBeHidden();
+          await expect(raporty.komunikatPlanu).toHaveText(
+            new RegExp(
+              `^Zaplanowano generowanie\\s*${escapujRegex(przypadek.raport)} zostanie wygenerowany ${dataIso(data)} o ${godzina}`,
+            ),
+          );
+          // Lista planów odświeża się po ponownym wejściu na ekran (dev 24.11.2026) – stan z serwera.
+          const poZapisie = await dashboardPage.otworzRaporty();
+          const plan = poZapisie.planyGenerowania(przypadek.raport).filter({ hasText: termin });
+          await expect(plan).toHaveCount(1);
+          await expect(plan.getByRole('gridcell', { name: wysylkaDoAlnovy, exact: true })).toBeVisible();
+          await expect(plan.getByRole('gridcell', { name: login, exact: true })).toBeVisible();
+          await expect(poZapisie.wierszRaportu(przypadek.raport).getByRole('gridcell').nth(1)).toHaveText(
+            `Zaplanowano: ${termin}`,
+          );
+
+          // Sprzątanie – plan nie może zostać na współdzielonym dev.
+          await poZapisie.anulujPlan(plan);
+        },
+      );
+    }
 
     test(
       'TC-55 Informacja o pobraniu pliku',
       {
         tag: ['@TC-55', TAGI.priorytet.niski, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e],
-        annotation: {
-          type: 'założenie',
-          description: 'P-11: konwencja nazwy „MPK_DICT_RRRRMMDD.xlsx” przyjęta z aplikacji (dev 18.11.2026).',
-        },
+        annotation: [
+          {
+            type: 'założenie',
+            description: 'P-11: konwencja nazwy „MPK_DICT_RRRRMMDD.xlsx” przyjęta z aplikacji (dev 18.11.2026).',
+          },
+          {
+            type: 'założenie',
+            description:
+              'Ustalenie 24.11.2026: EWI nie wyświetla komunikatu po pobraniu – informacją o pobraniu jest plik zapisany przez przeglądarkę.',
+          },
+        ],
       },
       async ({ dashboardPage }) => {
         // Arrange
@@ -234,27 +284,6 @@ test.describe(
 
         // Assert
         expect(pobranie.suggestedFilename()).toMatch(new RegExp(dane.nazwaPlikuMpkDict));
-      },
-    );
-
-    test(
-      'TC-55 Informacja o pobraniu pliku – potwierdzenie w EWI',
-      { tag: ['@TC-55', TAGI.priorytet.niski, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e] },
-      async ({ dashboardPage }) => {
-        test.fixme(
-          true,
-          'P-11: na dev (18.11.2026) EWI nie pokazuje potwierdzenia pobrania – treść i forma do ustalenia.',
-        );
-
-        // Arrange
-        const raporty = await dashboardPage.otworzRaporty();
-
-        // Act
-        await raporty.pobierz(RaportStandardowy.MpkDict);
-
-        // Assert
-        // TODO [ZAŁOŻENIE]: treść potwierdzenia (P-11).
-        await expect(raporty.komunikat).toBeVisible();
       },
     );
 

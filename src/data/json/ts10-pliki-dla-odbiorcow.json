@@ -96,5 +96,10 @@
   "tc49": {
     "probkiMpk": ["Y2D10000", "Y4D00300", "A1710P03"],
     "zlikwidowaneBezDatyWeWzorcu": 3285
+  },
+  "planowanie": {
+    "godzinyDoTerminu": 3,
+    "okresZmianDni": { "od": -1, "do": -1 },
+    "wysylkaDoAlnovy": "Nie"
   }
 }

@@ -69,10 +69,6 @@ test.describe(
         annotation: ZALOZENIE_SLOWNIKA,
       },
       async ({ dashboardPage }) => {
-        test.fixme(
-          true,
-          `Wykryty bug: Pozycja ze słownika nie pojawia się w filtrze typu Rejestru (P-09: słownik typów = zakładka „Typ jednostki” w Zarządzanie → Słowniki SAP).`,
-        );
         // Arrange
         const typ = nowyTyp();
         const slownik = await otworzSlownikTypow(dashboardPage);
@@ -319,6 +315,7 @@ test.describe(
         },
       },
       async ({ dashboardPage }) => {
+        test.fixme(true, 'Nie mamy integracji z SAP');  
         // Arrange
         const zarzadzanie = await dashboardPage.otworzZarzadzanie();
 

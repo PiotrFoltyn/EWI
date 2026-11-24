@@ -30,22 +30,36 @@ export interface DaneTs10 {
   /**
    * TC-49: `probkiMpk` – jednostki dev porównywane z kartą; `zlikwidowaneBezDatyWeWzorcu` – wiersze „_likw” bez „data likwidacji” we wzorcu od odbiorcy (dane źródłowe). */
   tc49: { probkiMpk: string[]; zlikwidowaneBezDatyWeWzorcu: number };
+  /**
+   * TC-52 – TC-54 (planowanie generowania): `godzinyDoTerminu` – plan co najmniej tyle godzin od teraz;
+   * `okresZmianDni` – „Okres zmian od/do” pliku Zmiany OZSI w dniach od dziś; `wysylkaDoAlnovy` – oczekiwana wartość
+   * kolumny „Wysyłka do Alnovy” (testy zawsze odznaczają wysyłkę).
+   */
+  planowanie: { godzinyDoTerminu: number; okresZmianDni: { od: number; do: number }; wysylkaDoAlnovy: string };
 }
 
-/** Dane stałe scenariusza TS_11 – raport ad hoc (raport własny); daty „do” = dziś z buildera. */
+/**
+ * Dane stałe scenariusza TS_11 – raport ad hoc (raport własny). `od` = początek okresu „Data obowiązywania od–do”
+ * (2026-11-13 = import jednostek na dev); data „do” = dziś z buildera.
+ */
 export interface DaneTs11 {
   /** Raport ad hoc: tytuł w wierszu 1, nagłówki w wierszu 2. */
   wierszNaglowkow: number;
   wierszNaglowkowTemat5013: number;
+  /** Nagłówki kolumn pliku raportu ad hoc porównywane z wartością filtra. */
   kolumny: { nazwa: string; ps: string; mpk: string; ozsi: string; dataObowiazywania: string };
-  /** Początek okresu obejmującego zmiany jednostek na dev (import 13.11.2026). */
-  okresZmian: { od: string };
-  tc57: { nazwa: string };
-  tc58: { ps: string };
-  tc59: { mpk: string };
-  tc60: { ozsi: string };
+  /** Filtr „Nazwa pełna” – jednostka wybierana z listy. */
+  tc57: { od: string; nazwa: string };
+  /** Filtr „PS”. */
+  tc58: { od: string; ps: string };
+  /** Filtr „MPK”. */
+  tc59: { od: string; mpk: string };
+  /** Filtr „O-ZSI”. */
+  tc60: { od: string; ozsi: string };
+  /** Tylko okres – zmiany po imporcie. */
   tc61: { od: string };
-  tc62: { nazwa: string; od: string };
+  /** Kombinacja: „Nazwa pełna” + okres. */
+  tc62: { od: string; nazwa: string };
   /** Okres bez zmian i komunikat w wierszu „Ostatni raport ad hoc nie powstał (…): <komunikat>”. */
   tc63: { od: string; do: string; komunikatBrakuZmian: string };
 }

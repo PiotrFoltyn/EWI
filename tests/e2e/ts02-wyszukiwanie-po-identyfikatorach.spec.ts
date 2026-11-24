@@ -114,16 +114,13 @@ test.describe(
         tag: ['@TC-09', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, '@KO-16.6'],
         annotation: {
           type: 'założenie',
-          description: 'P-03 / K-07: wyszukiwanie fragmentem obejmuje identyfikatory – nierozstrzygnięte.',
+          description: 'P-03 / K-07: wyszukiwanie fragmentem obejmuje identyfikatory Nie można wyszukiwać fragmentem MPK, który nie występuje w żadnym identyfikatorze.',
         },
       },
       async ({ dashboardPage }) => {
-        // Na dev (12.11.2026) identyfikatory wyszukiwane są tylko dokładnie – „ZA00” nie zwraca wyników.
-        test.fixme(true, 'K-07 / P-03: czy fragment identyfikatora ma być wyszukiwany – czeka na decyzję analityka.');
-
+        test.fixme(true, 'Można wyszukiwać tylko pełnym MPK, nie fragmentem');
         // Arrange
         const { fragmentMpk, minimalnaLiczbaWynikow } = dane.tc09;
-
         const rejestr = await dashboardPage.otworzRejestrJednostek();
 
         // Act

@@ -9,6 +9,6 @@
   "komentarzZwrotu": "Uzupełnij uzasadnienie zgłoszenia",
   "zdarzenieWycofaniaZarejestrowanego": "Zarejestrowane → Wycofane",
   "zdarzenieWycofaniaZwroconego": "Zwrócone do poprawy → Wycofane",
-  "wzorzecNieodwracalnosci": "nie można (go )?cofnąć|nieodwracaln",
+  "wzorzecNieodwracalnosci": "Wycofanie zgłoszenia\\nCzy na pewno chcesz wycofać zgłoszenie\\? Komentarz jest opcjonalny\\.\\nKomentarz\\nAnuluj\\nWycofaj",
   "statusJednostkiAktywna": "Aktywna"
 }

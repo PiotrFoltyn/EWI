@@ -3,8 +3,11 @@ import { dataIso, KalendarzComponent } from '../components/kalendarz.component';
 import { escapujRegex } from '../utils/wzorce';
 import { BasePage } from './base.page';
 
-/** Maksymalny czas oczekiwania na nowy raport ad hoc lub komunikat po „Generuj raport”. */
-const CZAS_ODPOWIEDZI_AD_HOC = 60_000;
+/**
+ * Maksymalny czas generowania raportu ad hoc (generowanie asynchroniczne w tle; dev 24.11.2026: 5–25 s, dłużej przy
+ * równoległych zleceniach). Tyle samo czekamy na zakończenie wcześniejszego generowania (przycisk zablokowany).
+ */
+const CZAS_ODPOWIEDZI_AD_HOC = 120_000;
 
 /** Pliki dla odbiorców (raporty standardowe) – tekst kolumny „Raport” dokładnie jak w aplikacji. */
 export enum RaportStandardowy {
@@ -39,12 +42,30 @@ export enum KolumnaStatystyk {
   Razem = 5,
 }
 
-/** Ustawienia raportu ad hoc – daty obowiązywania są wymagane przez aplikację do aktywacji „Generuj i pobierz raport”. */
+/**
+ * Filtry raportu ad hoc wybierane z listy z wyszukiwarką – wartość jest wpisywana w „Szukaj” i wybierana jest opcja
+ * zaczynająca się od niej. Pominięty filtr = bez zawężenia.
+ */
+export interface FiltryAdHoc {
+  nazwaPelna?: string;
+  ps?: string;
+  mpk?: string;
+  ozsi?: string;
+}
+
+/** Etykieta pola na ekranie dla każdego filtra z `FiltryAdHoc`. */
+const ETYKIETA_FILTRA: Record<keyof FiltryAdHoc, FiltrAdHoc> = {
+  nazwaPelna: FiltrAdHoc.NazwaPelna,
+  ps: FiltrAdHoc.Ps,
+  mpk: FiltrAdHoc.Mpk,
+  ozsi: FiltrAdHoc.Ozsi,
+};
+
+/** Ustawienia raportu ad hoc – obie daty obowiązywania są wymagane przez aplikację do aktywacji „Generuj raport”. */
 export interface UstawieniaRaportuAdHoc {
   dataOd: Date;
   dataDo: Date;
-  /** Wartości filtrów: tekst wpisywany w wyszukiwarkę listy; wybierana jest opcja dokładnie równa wartości. */
-  filtry?: Partial<Record<FiltrAdHoc, string>>;
+  filtry?: FiltryAdHoc;
 }
 
 /** Wynik generowania raportu ad hoc – plik albo komunikat (np. brak danych). */
@@ -72,6 +93,11 @@ export class RaportyPage extends BasePage {
   readonly ostatniRaportAdHoc: Locator;
   /** „Pobierz” ostatniego raportu ad hoc. */
   readonly przyciskPobierzAdHoc: Locator;
+  /**
+   * Status trwającego generowania (globalny, także po przeładowaniu ekranu): „Raport ad hoc jest generowany
+   * (zlecono <data godzina>, <login>). Możesz opuścić stronę – plik pojawi się tutaj.” (dev 24.11.2026).
+   */
+  readonly statusGenerowaniaAdHoc: Locator;
   /** Komunikat platformy OutSystems (Feedback Message) – `.feedback-message` bez stałej roli dostępności. */
   readonly komunikat: Locator;
   /** Informacja „Stan na dzień: RRRR-MM-DD” nad plikami dla odbiorców (dev 23.11.2026 – tylko do odczytu, dziś). */
@@ -111,6 +137,7 @@ export class RaportyPage extends BasePage {
     this.przyciskGenerujAdHoc = this.sekcjaAdHoc.getByRole('button', { name: 'Generuj raport', exact: true });
     this.ostatniRaportAdHoc = this.sekcjaAdHoc.getByText(/^Ostatni raport ad hoc/);
     this.przyciskPobierzAdHoc = this.sekcjaAdHoc.getByRole('button', { name: 'Pobierz', exact: true });
+    this.statusGenerowaniaAdHoc = this.sekcjaAdHoc.getByText(/^Raport ad hoc jest generowany/);
     this.stanNaDzien = main.getByText(/^Stan na dzień: \d{4}-\d{2}-\d{2}$/).first();
     this.tytulStatystyk = main.getByText('Statystyki zdarzeń parametryzacyjnych', { exact: true });
     // Sekcja bez roli – najgłębszy kontener z tytułem i licznikiem „Razem zdarzeń”.
@@ -242,38 +269,54 @@ export class RaportyPage extends BasePage {
   }
 
   /**
-   * Wiersze sekcji „Zaplanowane generowania” zawierające tekst (np. nazwę raportu).
-   * Sekcja bez roli – najgłębszy kontener z tytułem sekcji.
-   * TODO [ZAŁOŻENIE]: układ listy planów niezweryfikowany (dev 23.11.2026: „Brak zaplanowanych generowań.”).
-   * @param tekst - tekst identyfikujący plan
-   * @returns lokator wierszy
+   * Wiersze tabeli „Zaplanowane generowania” (Plik, Termin wygenerowania „RRRR-MM-DD, GG:MM”, Wysyłka do Alnovy,
+   * Zaplanował(a), Akcje „Edytuj” / „Anuluj plan”) z nazwą raportu. Sekcja bez roli – najgłębszy kontener z tytułem
+   * sekcji i tabelą (dev 24.11.2026).
+   * @param raport - raport z `RaportStandardowy` (kolumna „Plik”)
+   * @returns lokator wierszy planów raportu
    */
-  planyGenerowania(tekst: string): Locator {
+  planyGenerowania(raport: RaportStandardowy): Locator {
     return this.page
       .getByRole('main')
       .locator('div')
       .filter({ has: this.page.getByText('Zaplanowane generowania', { exact: true }) })
+      .filter({ has: this.page.getByRole('grid') })
       .last()
       .getByRole('row')
-      .filter({ hasText: tekst });
+      .filter({ has: this.page.getByRole('gridcell', { name: raport, exact: true }) });
   }
 
   /**
-   * W oknie „Generowanie pliku” wybiera planowanie, ustawia datę i godzinę (pominięta = puste) i zapisuje plan.
-   * Wysyłkę do Alnovy ZAWSZE odznacza (jak `generuj`). Nie czeka na wynik – test sprawdza plan albo walidację.
-   * TODO [ZAŁOŻENIE]: etykiety okna planowania („Zaplanuj”, pole daty, „Godzina”) z [FIG] – niezweryfikowane na dev.
-   * @param raport - raport z `RaportStandardowy`
-   * @param plan - data i godzina („GG:MM”) generowania
+   * Komunikat po zapisaniu planu (rola `status`, tytuł i treść bez spacji w tekście): „Zaplanowano generowanie<raport> zostanie wygenerowany <RRRR-MM-DD>
+   * o <GG:MM> według stanu na <RRRR-MM-DD>.” (dev 24.11.2026).
    */
-  async zaplanuj(raport: RaportStandardowy, plan: { data: Date; godzina?: string }): Promise<void> {
+  get komunikatPlanu(): Locator {
+    return this.page
+      .getByRole('main')
+      .getByRole('status')
+      .filter({ hasText: /^Zaplanowano generowanie/ });
+  }
+
+  /**
+   * W oknie „Generowanie pliku” wybiera „Zaplanuj na wybrany termin”, ustawia „Data wygenerowania*”, „Godzina*”
+   * (pominięta = domyślna z listy) i – dla pliku Zmiany OZSI – „Okres zmian od/do”, po czym klika
+   * „Zaplanuj generowanie”. Wysyłkę do Alnovy ZAWSZE odznacza (jak `generuj`). Nie czeka na wynik – test sprawdza plan
+   * albo walidację.
+   * @param raport - raport z `RaportStandardowy`
+   * @param plan - data, godzina („GG:00” z listy) i okres zmian (tylko Zmiany OZSI)
+   */
+  async zaplanuj(
+    raport: RaportStandardowy,
+    plan: { data: Date; godzina?: string; okresZmian?: { od: Date; do: Date } },
+  ): Promise<void> {
     await this.wierszRaportu(raport).getByRole('button', { name: 'Generuj' }).click();
     const okno = this.oknoGenerowania;
     await expect(okno).toBeVisible();
-    await okno.getByRole('radio', { name: /^Zaplanuj/ }).check();
+    await okno.getByRole('radio', { name: 'Zaplanuj na wybrany termin' }).check();
     const wysylkaDoAlnovy = okno.getByRole('checkbox');
     await wysylkaDoAlnovy.uncheck();
     await expect(wysylkaDoAlnovy).not.toBeChecked();
-    const kalendarz = new KalendarzComponent(this.page, okno.getByRole('combobox').first());
+    const kalendarz = new KalendarzComponent(this.page, okno.getByRole('combobox', { name: 'Data wygenerowania*' }));
     await kalendarz.otworzNaMiesiacu(plan.data);
     // Dzień zablokowany (np. data w przeszłości) to też poprawna reakcja – wtedy zamyka kalendarz bez wyboru.
     if (await kalendarz.dzien(plan.data).isEnabled()) {
@@ -282,20 +325,27 @@ export class RaportyPage extends BasePage {
       await this.page.keyboard.press('Escape');
     }
     if (plan.godzina) {
-      await okno.getByRole('textbox', { name: /Godzina/ }).fill(plan.godzina);
+      await okno.getByRole('combobox', { name: 'Godzina*' }).selectOption(plan.godzina);
     }
-    await okno.getByRole('button', { name: /^(Zaplanuj|Zapisz plan|Generuj)$/ }).click();
+    if (plan.okresZmian) {
+      await new KalendarzComponent(this.page, okno.getByRole('combobox', { name: 'Okres zmian od*' })).ustaw(
+        plan.okresZmian.od,
+      );
+      await new KalendarzComponent(this.page, okno.getByRole('combobox', { name: 'Okres zmian do*' })).ustaw(
+        plan.okresZmian.do,
+      );
+    }
+    await okno.getByRole('button', { name: 'Zaplanuj generowanie', exact: true }).click();
   }
 
   /**
-   * Anuluje plan generowania („Anuluj plan” w wierszu) i czeka na zniknięcie wiersza.
+   * Anuluje plan generowania („Anuluj plan” w wierszu), akceptuje natywne potwierdzenie przeglądarki („Czy na pewno
+   * anulować zaplanowane generowanie?”) i czeka na zniknięcie wiersza.
    * @param plan - wiersz z `planyGenerowania`
    */
   async anulujPlan(plan: Locator): Promise<void> {
-    await plan
-      .getByRole('button', { name: 'Anuluj plan' })
-      .or(plan.getByRole('link', { name: 'Anuluj plan' }))
-      .click();
+    this.page.once('dialog', (potwierdzenie) => void potwierdzenie.accept());
+    await plan.getByRole('link', { name: 'Anuluj plan' }).click();
     await expect(plan).toHaveCount(0);
   }
 
@@ -358,52 +408,45 @@ export class RaportyPage extends BasePage {
   }
 
   /**
-   * Ustawia filtry i daty raportu ad hoc, uruchamia „Generuj raport”, czeka na nowy wpis „Ostatni raport ad hoc”
-   * z plikiem tego okresu i pobiera go („Pobierz”). Gdy raport nie powstał („Ostatni raport ad hoc nie powstał (…): …”)
-   * albo platforma pokaże komunikat, zwraca jego treść. Gdy w `CZAS_ODPOWIEDZI_AD_HOC` nie ma ani nowego raportu,
-   * ani komunikatu, zwraca oba pola `null` (test rozstrzyga, czy to błąd).
+   * Ustawia filtry i daty raportu ad hoc, uruchamia „Generuj raport” i czeka na wynik generowania w tle:
+   * „Raport ad hoc jest generowany (zlecono …)” → „Ostatni raport ad hoc: Raport ad hoc <od>-<do>.xlsx – N wierszy, …”
+   * (wtedy pobiera plik „Pobierz”) albo „Ostatni raport ad hoc nie powstał (…): <komunikat>” / komunikat platformy
+   * (wtedy zwraca jego treść). Generowanie jest globalne – w trakcie cudzego zlecenia „Generuj raport” jest zablokowany,
+   * więc metoda najpierw czeka na odblokowanie przycisku. Brak wyniku w `CZAS_ODPOWIEDZI_AD_HOC` = błąd.
+   * Wiersz „Ostatni raport ad hoc” jest wspólny (ostatnie zlecenie dowolnego użytkownika, doczytywany ok. 0,4 s po
+   * wejściu na ekran – dev 24.11.2026), dlatego wynik musi różnić się od stanu sprzed kliknięcia.
    * @param ustawienia - daty obowiązywania i filtry
-   * @returns pobrany plik, komunikat albo brak odpowiedzi aplikacji
+   * @returns pobrany plik albo komunikat o braku raportu
    */
   async generujAdHoc(ustawienia: UstawieniaRaportuAdHoc): Promise<WynikRaportuAdHoc> {
-    for (const [filtr, wartosc] of Object.entries(ustawienia.filtry ?? {}) as [FiltrAdHoc, string][]) {
-      await this.wybierzFiltr(filtr, wartosc);
+    for (const [filtr, wartosc] of Object.entries(ustawienia.filtry ?? {}) as [keyof FiltryAdHoc, string?][]) {
+      if (wartosc) {
+        await this.wybierzFiltr(ETYKIETA_FILTRA[filtr], wartosc);
+      }
     }
     await this.kalendarz(0).ustaw(ustawienia.dataOd);
     await this.kalendarz(1).ustaw(ustawienia.dataDo);
-    await expect(this.przyciskGenerujAdHoc).toBeEnabled();
-    // Wpis jest wspólny dla wszystkich użytkowników – nowy raport rozpoznajemy po nazwie pliku z okresem
-    // („Raport ad hoc RRRR-MM-DD-RRRR-MM-DD.xlsx”, dev 19.11.2026) i po zmianie treści względem stanu sprzed generowania.
+    await expect(this.przyciskGenerujAdHoc).toBeEnabled({ timeout: CZAS_ODPOWIEDZI_AD_HOC });
+    // Stan sprzed generowania – wybór dat trwa dłużej niż doczytanie wiersza, więc jest już na ekranie (jeśli istnieje).
     const poprzedni = (await this.ostatniRaportAdHoc.count()) > 0 ? await this.ostatniRaportAdHoc.innerText() : null;
-    const okres = `${dataIso(ustawienia.dataOd)}-${dataIso(ustawienia.dataDo)}`;
-    const wzorzecNowego = new RegExp(`^Ostatni raport ad hoc: Raport ad hoc ${escapujRegex(okres)}\\.xlsx`);
     const nowyStan = this.ostatniRaportAdHoc.filter(poprzedni ? { hasNotText: poprzedni } : {});
-    const nowyRaport = nowyStan.filter({ hasText: wzorzecNowego });
-    const raportNiePowstal = nowyStan.filter({ hasText: /^Ostatni raport ad hoc nie powstał \([^)]*\): / });
-    /** Czeka na element; jego brak nie rozstrzyga wyścigu – rozstrzyga go nowy raport (albo jego limit czasu). */
-    const gdyPojawiSie = <T>(lokator: Locator, wynik: T): Promise<T> =>
-      lokator
-        .waitFor({ timeout: CZAS_ODPOWIEDZI_AD_HOC })
-        .then(() => wynik)
-        .catch(() => new Promise<never>(() => undefined));
+    // Nowy raport rozpoznajemy po nazwie pliku z okresem („Raport ad hoc RRRR-MM-DD-RRRR-MM-DD.xlsx”, dev 24.11.2026).
+    const okres = `${dataIso(ustawienia.dataOd)}-${dataIso(ustawienia.dataDo)}`;
+    const nowyRaport = nowyStan.filter({
+      hasText: new RegExp(`^Ostatni raport ad hoc: Raport ad hoc ${escapujRegex(okres)}\\.xlsx`),
+    });
+    const prefiksNiePowstal = /^Ostatni raport ad hoc nie powstał \([^)]*\): /;
+    const raportNiePowstal = nowyStan.filter({ hasText: prefiksNiePowstal });
     await this.przyciskGenerujAdHoc.click();
-    const odpowiedz = await Promise.race([
-      nowyRaport
-        .waitFor({ timeout: CZAS_ODPOWIEDZI_AD_HOC })
-        .then(() => 'raport' as const)
-        .catch(() => 'brak' as const),
-      gdyPojawiSie(raportNiePowstal, 'niePowstal' as const),
-      gdyPojawiSie(this.komunikat.first(), 'komunikat' as const),
-    ]);
-    if (odpowiedz === 'niePowstal') {
-      const tekst = await raportNiePowstal.innerText();
-      return { pobranie: null, komunikat: tekst.replace(/^Ostatni raport ad hoc nie powstał \([^)]*\): /, '') };
+    // Zlecenie przyjęte: status „jest generowany” zastępuje wiersz stanu (albo generowanie skończyło się od razu).
+    await expect(this.statusGenerowaniaAdHoc.or(nowyStan).or(this.komunikat).first()).toBeVisible();
+    await expect(this.statusGenerowaniaAdHoc).toBeHidden({ timeout: CZAS_ODPOWIEDZI_AD_HOC });
+    await expect(nowyRaport.or(raportNiePowstal).or(this.komunikat).first()).toBeVisible();
+    if (await raportNiePowstal.isVisible()) {
+      return { pobranie: null, komunikat: (await raportNiePowstal.innerText()).replace(prefiksNiePowstal, '') };
     }
-    if (odpowiedz === 'komunikat') {
+    if (await this.komunikat.first().isVisible()) {
       return { pobranie: null, komunikat: await this.komunikat.first().innerText() };
-    }
-    if (odpowiedz === 'brak') {
-      return { pobranie: null, komunikat: null };
     }
     const [pobranie] = await Promise.all([this.page.waitForEvent('download'), this.przyciskPobierzAdHoc.click()]);
     return { pobranie, komunikat: null };
