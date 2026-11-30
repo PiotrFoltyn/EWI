@@ -1,7 +1,7 @@
 {
   "nowaJednostka": {
     "obszar": "Obszar Operacji",
-    "pion": "Brak",
+    "pion": "Poza pionem",
     "przedrostek": "ul.",
     "ulica": "Testowa",
     "kodPocztowy": "00-805",
@@ -9,7 +9,7 @@
   },
   "istniejaca": { "jo1": "1C1", "ozsi": "Y692", "ps": "9171" },
   "filtryZlikwidowanejJt": { "typJednostki": "Jednostka techniczna", "status": "Zlikwidowana" },
-  "filtryJtRegionuB": { "typJednostki": "Jednostka techniczna", "status": "Aktywna", "region": "B" },
+  "filtryJtRegionuB": { "typJednostki": "Jednostka techniczna", "status": "Aktywna", "region": "B – bydgoski" },
   "literaRegionuB": "B",
   "dniDoZmiany": 1,
   "psNiedozwolony": "12345",

@@ -1,5 +1,8 @@
-import { znajdzKonto } from '../../src/config/konta';
-import { BRAK_KONTA_AKCEPTUJACEGO, BRAK_KONTA_KOC, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
+import {
+  DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW,
+  DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION,
+  DEFEKT_ZAPISU_PARAMETRYZACJI,
+} from '../../src/data/blokady';
 import { zbudujNumeryTestowe } from '../../src/data/builders/zgloszenie.builder';
 import * as ts34Dane from '../../src/data/json/ts34-parametryzacja-pionu-i-jt.json';
 import { Rola } from '../../src/data/rola';
@@ -18,7 +21,7 @@ import { StatusZgloszenia } from '../../src/pages/podglad-zgloszenia.page';
 
 const dane: DaneTs34 = ts34Dane;
 
-// Rola pliku: Administrator (parametryzacja; zgłasza też JT); Pion – „Zgłaszający KOC/SJO/Pion”, koszty – akceptujący.
+// Administrator (P-38): parametryzuje, zgłasza JT i Pion oraz akceptuje koszty (Pion i koszty zablokowane defektami).
 test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ mode: 'default', timeout: 300_000 });
@@ -40,10 +43,10 @@ test.describe(
       'TC-244 Parametry Pionu',
       { tag: ['@TC-244', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
-        test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
         // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+        const zglaszajacy = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozUtworzenieTypu(
           zglaszajacy,
           dane.typPion,
@@ -74,10 +77,10 @@ test.describe(
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
         test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
 
-        test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
         // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+        const zglaszajacy = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozUtworzenieTypu(
           zglaszajacy,
           dane.typPion,
@@ -116,12 +119,12 @@ test.describe(
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
         test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
 
-        test.fixme(!znajdzKonto(Rola.AkceptujacyKoszty), BRAK_KONTA_AKCEPTUJACEGO);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
 
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozUtworzenieJt(uzytkownik, dane.nowaJednostka, zgloszeniaDoWycofania, 'TC-246', true);
-        const akceptujacy = await dashboardRoli(Rola.AkceptujacyKoszty);
+        const akceptujacy = await dashboardRoli(Rola.Administrator);
         const loginAkceptujacego = await akceptujacy.zalogowanyLogin();
         const widokAkceptujacego = await akceptujacy.otworzZgloszenie(adres);
         await widokAkceptujacego.pobierzDoObslugi();

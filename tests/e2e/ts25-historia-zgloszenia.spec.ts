@@ -9,7 +9,7 @@ import { KolumnaHistoriiZgloszenia } from '../../src/pages/podglad-zgloszenia.pa
 
 const dane: DaneTs25 = ts25Dane;
 
-// Obieg prowadzą Administrator (rola pliku) i Użytkownik podstawowy (`dashboardRoli`).
+// Obieg prowadzi Administrator (P-38): rola pliku i zgłaszający w osobnym kontekście (`dashboardRoli`).
 test.use({ rola: Rola.Administrator });
 
 // Testy po kolei: zgłoszenia blokują jednostki; pełny obieg trwa długo (dwa konteksty, realizacja).
@@ -18,7 +18,7 @@ test.describe.configure({ mode: 'default', timeout: 300_000 });
 const ZALOZENIE_DANYCH = {
   type: 'założenie',
   description:
-    'Zgłoszenie zmiany nazwy długiej składa Użytkownik podstawowy dla pierwszej aktywnej JT bez otwartego zgłoszenia. Pełny obieg kończy się realizacją – jednostka zostaje zmieniona na dev.',
+    'Zgłoszenie zmiany nazwy długiej składa Administrator (P-38, osobny kontekst) dla pierwszej aktywnej JT bez otwartego zgłoszenia. Pełny obieg kończy się realizacją – jednostka zostaje zmieniona na dev.',
 };
 
 const ZALOZENIE_ZDARZEN = {
@@ -62,7 +62,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const adres = await przeprowadzPelnyObieg(dashboardPage, uzytkownik, zgloszeniaDoZamkniecia, 'TC-185');
 
         // Act
@@ -103,7 +103,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const loginAdministratora = await dashboardPage.zalogowanyLogin();
         const loginZglaszajacego = await uzytkownik.zalogowanyLogin();
         const adres = await przeprowadzPelnyObieg(dashboardPage, uzytkownik, zgloszeniaDoZamkniecia, 'TC-186');
@@ -139,7 +139,7 @@ test.describe(
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,

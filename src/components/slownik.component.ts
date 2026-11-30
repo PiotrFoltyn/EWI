@@ -8,7 +8,9 @@ export enum Slownik {
   KodSpolki = 'Kod spółki',
   DepartamentyBiura = 'Departamenty / biora',
   RodzajMpk = 'Rodzaj MPK',
+  /** Słownik zasilany importem SAP – poza zakresem testów słownika typów (TS_09). */
   TypJednostki = 'Typ jednostki',
+  /** Słownik typów jednostek / MPK (CcType) – sprawdzany w TS_09. */
   TypJednostkiMpk = 'Typ jednostki / MPK',
 }
 
@@ -25,7 +27,9 @@ export enum KolumnaSlownika {
 /**
  * Jeden słownik (zakładka) w panelu „Słowniki SAP”: wyszukiwarka, tabela pozycji i – dla słowników edytowalnych –
  * formularze dodania i edycji w oknie dialogowym.
- * Formularz dodania: „Kod do typu: <słownik>*”, „Nazwa*”, „Zastosowanie*”; edycji: nazwa, zastosowanie, „Pozycja aktywna”.
+ * Formularz dodania otwiera przycisk „Dodaj pozycję +”; okno „Dodaj pozycję słownika” ma pola „Kod do typu: <słownik>*”,
+ * „Nazwa*”, „Zastosowanie*” i zatwierdzenie „Dodaj pozycje” (pisownia jak w aplikacji, dev 27.11.2026).
+ * Edycja: nazwa, zastosowanie, „Pozycja aktywna”.
  */
 export class SlownikComponent {
   readonly panel: Locator;
@@ -46,6 +50,7 @@ export class SlownikComponent {
   readonly poleZastosowanie: Locator;
   /** Pole „Pozycja aktywna” (tylko w edycji; checkbox bez nazwy dostępności – etykieta obok). */
   readonly polePozycjaAktywna: Locator;
+  /** Zatwierdzenie w oknie dodania – „Dodaj pozycje”, nie przycisk „Dodaj pozycję +” otwierający okno. */
   readonly przyciskZatwierdzDodanie: Locator;
   readonly przyciskZapisz: Locator;
   readonly przyciskAnuluj: Locator;
@@ -62,7 +67,7 @@ export class SlownikComponent {
   ) {
     this.panel = page.getByRole('tabpanel', { name: nazwa, exact: true });
     this.wyszukiwarka = this.panel.getByRole('searchbox', { name: 'Wyszukaj według kodu lub nazwy' });
-    this.przyciskDodaj = this.panel.getByRole('button', { name: 'Dodaj pozycję +' });
+    this.przyciskDodaj = this.panel.getByRole('button', { name: 'Dodaj pozycję +', exact: true });
     this.wiersze = this.panel.getByRole('row').filter({ has: page.getByRole('gridcell') });
     this.linkiEdytuj = this.panel.getByRole('link', { name: 'Edytuj' });
     this.licznik = this.panel.getByText(/^\d+–\d+ z \d+$/);
@@ -72,7 +77,7 @@ export class SlownikComponent {
     this.poleNazwa = this.okno.getByRole('textbox', { name: 'Nazwa' });
     this.poleZastosowanie = this.okno.getByRole('textbox', { name: 'Zastosowanie' });
     this.polePozycjaAktywna = this.okno.getByRole('checkbox');
-    this.przyciskZatwierdzDodanie = this.okno.getByRole('button', { name: 'Dodaj pozycję' });
+    this.przyciskZatwierdzDodanie = this.okno.getByRole('button', { name: 'Dodaj pozycję', exact: true });
     this.przyciskZapisz = this.okno.getByRole('button', { name: 'Zapisz' });
     this.przyciskAnuluj = this.okno.getByRole('button', { name: 'Anuluj' });
     // `.feedback-message` – komunikat OutSystems UI (Feedback Message) bez stałej roli dostępności.

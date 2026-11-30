@@ -9,8 +9,9 @@ import { PodgladZgloszeniaPage } from '../../src/pages/podglad-zgloszenia.page';
 
 const dane: DaneTs49 = ts49Dane;
 
-// Rola pliku: Użytkownik podstawowy (konto A); „konto B” = Administrator (`dashboardRoli`) – drugiego konta roli brak.
-test.use({ rola: Rola.UzytkownikPodstawowy });
+// Rola pliku: Administrator (P-38). TC-347 i TC-348 sprawdzają uprawnienia: konto A = Użytkownik podstawowy
+// (`dashboardRoli`), konto B = Administrator (drugiego konta roli brak).
+test.use({ rola: Rola.Administrator });
 
 // Testy po kolei: zgłoszenia blokują jednostki, a równoległe testy wybrałyby tę samą wolną JT.
 test.describe.configure({ mode: 'default', timeout: 240_000 });
@@ -18,7 +19,7 @@ test.describe.configure({ mode: 'default', timeout: 240_000 });
 const KONTO_B = {
   type: 'założenie',
   description:
-    'Konto B = Administrator (w .env jest jedno konto „Użytkownik podstawowy”). Zgłoszenia zmiany nazwy długiej wolnych JT (wartości z datą i godziną); sprzątanie: `zgloszeniaDoZamkniecia` (Administrator wycofuje własne).',
+    'Konto A = Użytkownik podstawowy (`dashboardRoli`), konto B = Administrator (rola pliku; w .env jest jedno konto „Użytkownik podstawowy”). Zgłoszenia zmiany nazwy długiej wolnych JT (wartości z datą i godziną); sprzątanie: `zgloszeniaDoZamkniecia` (Administrator wycofuje własne).',
 };
 
 const ROK = new Date().getFullYear();
@@ -35,30 +36,30 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
+        const kontoA = await dashboardRoli(Rola.UzytkownikPodstawowy);
         const { nazwaDluga: zgloszenieA } = await zlozZmiane(
-          dashboardPage,
+          kontoA,
           dane.filtryAktywnejJt,
           zgloszeniaDoZamkniecia,
           'TC-347 A',
           dane.dniDoZmiany,
         );
-        const kontoB = await dashboardRoli(Rola.Administrator);
         const { nazwaDluga: zgloszenieB } = await zlozZmiane(
-          kontoB,
+          dashboardPage,
           dane.filtryAktywnejJt,
           zgloszeniaDoZamkniecia,
           'TC-347 B',
           dane.dniDoZmiany,
         );
-        await dashboardPage.goto();
+        await kontoA.goto();
 
         // Act
-        await dashboardPage.poWczytaniuKolejek();
-        await dashboardPage.sortujMojeZgloszeniaOdNajnowszych();
+        await kontoA.poWczytaniuKolejek();
+        await kontoA.sortujMojeZgloszeniaOdNajnowszych();
 
         // Assert
-        await expect(dashboardPage.wierszMojegoZgloszenia(zgloszenieA)).toHaveCount(1);
-        await expect(dashboardPage.wierszMojegoZgloszenia(zgloszenieB)).toHaveCount(0);
+        await expect(kontoA.wierszMojegoZgloszenia(zgloszenieA)).toHaveCount(1);
+        await expect(kontoA.wierszMojegoZgloszenia(zgloszenieB)).toHaveCount(0);
       },
     );
 
@@ -77,9 +78,9 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const kontoB = await dashboardRoli(Rola.Administrator);
+        const kontoA = await dashboardRoli(Rola.UzytkownikPodstawowy);
         const { adres, nazwaDluga } = await zlozZmiane(
-          kontoB,
+          dashboardPage,
           dane.filtryAktywnejJt,
           zgloszeniaDoZamkniecia,
           'TC-348',
@@ -87,10 +88,10 @@ test.describe(
         );
 
         // Act
-        await dashboardPage.page.goto(adres);
+        await kontoA.page.goto(adres);
 
         // Assert
-        const podglad = new PodgladZgloszeniaPage(dashboardPage.page);
+        const podglad = new PodgladZgloszeniaPage(kontoA.page);
         await expect(podglad.komunikatBrakuUprawnien).toBeVisible();
         await expect(podglad.page.getByText(nazwaDluga)).toHaveCount(0);
       },

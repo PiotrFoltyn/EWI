@@ -1,6 +1,18 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { basename } from 'node:path';
 import { BasePage } from './base.page';
 import { RaportImportuPage } from './raport-importu.page';
+
+/**
+ * Maksymalny czas wgrania jednego pliku do pola (MPK_DICT 11,8 MB – ponad minutę na dev, 24.11.2026).
+ */
+const CZAS_WGRYWANIA_PLIKU = 180_000;
+
+/**
+ * Maksymalny czas importu wzorcowych plików (ok. 42 tys. jednostek; dev 24.11.2026: 25% po ok. 1 min).
+ * TODO [ZAŁOŻENIE]: skalibrować po pierwszym pełnym przebiegu TC-65.
+ */
+export const CZAS_IMPORTU = 20 * 60_000;
 
 /** Kolumny siatki „Historia importów” (pozycja komórki – komórki nie mają nazw dostępności). */
 export enum KolumnaHistoriiImportow {
@@ -31,6 +43,10 @@ export class ImportJednostekPage extends BasePage {
    */
   readonly polePlikuTemat5013: Locator;
   readonly polePlikuMpkDict: Locator;
+  /** Pasek postępu „Import w toku” – widoczny od „Importuj” do zakończenia importu w tle. */
+  readonly postepImportu: Locator;
+  private readonly kartaPlikuTemat5013: Locator;
+  private readonly kartaPlikuMpkDict: Locator;
 
   /**
    * @param page - strona z otwartą zakładką „Import jednostek”
@@ -44,15 +60,57 @@ export class ImportJednostekPage extends BasePage {
       .filter({ has: page.getByRole('columnheader', { name: 'Wgrano' }) })
       .getByRole('row')
       .filter({ has: page.getByRole('gridcell') });
-    const polePliku = (etykieta: RegExp): Locator =>
+    // Karta pola pliku = najgłębszy kontener z etykietą i polem (bez roli dostępności).
+    const kartaPliku = (etykieta: RegExp): Locator =>
       this.panel
         .locator('div')
         .filter({ has: page.getByText(etykieta) })
         .filter({ has: page.locator('input[type=file]') })
-        .last()
-        .locator('input[type=file]');
-    this.polePlikuTemat5013 = polePliku(/^Plik Temat 5013/);
-    this.polePlikuMpkDict = polePliku(/^Plik MPK_DICT/);
+        .last();
+    this.kartaPlikuTemat5013 = kartaPliku(/^Plik Temat 5013/);
+    this.kartaPlikuMpkDict = kartaPliku(/^Plik MPK_DICT/);
+    this.polePlikuTemat5013 = this.kartaPlikuTemat5013.locator('input[type=file]');
+    this.polePlikuMpkDict = this.kartaPlikuMpkDict.locator('input[type=file]');
+    this.postepImportu = this.panel.getByRole('progressbar');
+  }
+
+  /**
+   * Importuje pliki (migracja): wgrywa je po kolei, klika „Importuj”, czeka na koniec importu w tle (pasek „Import
+   * w toku” z krokami Czytanie → Walidacja → Zapis jednostek → Raport → Zakończenie) i przeładowuje zakładkę, żeby
+   * historia pokazała nowy wiersz. Import nadpisuje jednostki środowiska (P-49).
+   * @param pliki - ścieżki plików Temat 5013 i MPK_DICT
+   * @returns wiersz „Historii importów” nowego importu (najnowszy)
+   */
+  async importuj(pliki: { temat5013: string; mpkDict: string }): Promise<Locator> {
+    // Nowy import rozpoznajemy po zmianie najnowszego wiersza (inna data „Wgrano”).
+    const najnowszyPrzed = (await this.wierszeHistorii.first().textContent()) ?? '';
+    await this.wgrajPlik(this.kartaPlikuTemat5013, pliki.temat5013);
+    await this.wgrajPlik(this.kartaPlikuMpkDict, pliki.mpkDict);
+    await expect(this.przyciskImportuj).toBeEnabled();
+    await this.przyciskImportuj.click();
+    await expect(this.postepImportu).toBeVisible();
+    await expect(this.postepImportu).toBeHidden({ timeout: CZAS_IMPORTU });
+    // TODO [ZAŁOŻENIE]: nie wiadomo, czy historia odświeża się sama po imporcie – przeładowanie zakładki to gwarantuje.
+    await this.page.reload();
+    await this.page.getByRole('tab', { name: 'Import jednostek', exact: true }).click();
+    await this.expectLoaded();
+    const nowyImport = this.wierszeHistorii.first();
+    await expect(nowyImport).not.toHaveText(najnowszyPrzed);
+    return nowyImport;
+  }
+
+  /**
+   * Wskazuje plik w polu i czeka, aż aplikacja go wgra (nazwa pliku i link „Wyczyść” w karcie pola). Pliki trzeba
+   * wgrywać po kolei – plik wskazany w trakcie wgrywania poprzedniego jest pomijany (dev 24.11.2026).
+   * @param karta - karta pola pliku
+   * @param sciezka - ścieżka pliku
+   */
+  private async wgrajPlik(karta: Locator, sciezka: string): Promise<void> {
+    await karta.locator('input[type=file]').setInputFiles(sciezka);
+    await expect(karta.getByRole('link', { name: 'Wyczyść', exact: true })).toBeVisible({
+      timeout: CZAS_WGRYWANIA_PLIKU,
+    });
+    await expect(karta).toContainText(basename(sciezka));
   }
 
   /**

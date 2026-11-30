@@ -9,6 +9,28 @@
   },
   "komunikatWyslania": "Zgłoszenie zostało wysłane.",
   "dniDoLikwidacji": 30,
+  "jednostki": {
+    "koc": {
+      "filtry": { "typJednostki": "KOC (departament/biuro)", "status": "Aktywna" },
+      "typWPodgladzie": "KOC"
+    },
+    "sjo": {
+      "filtry": { "typJednostki": "SJO", "status": "Aktywna" },
+      "typWPodgladzie": "SJO"
+    },
+    "pion": {
+      "filtry": { "typJednostki": "Pion", "status": "Aktywna" },
+      "typWPodgladzie": "Pion"
+    }
+  },
+  "tc116": {
+    "filtry": {
+      "typJednostki": "KOC (departament/biuro)",
+      "status": "Aktywna",
+      "region": "Z – jednostka specjalistyczna"
+    },
+    "fragmentKomunikatu": "podrzędn"
+  },
   "komunikatBrakuUzasadnienia": "Podaj uzasadnienie zgłoszenia.",
   "poleZmianyNazwyKrotkiej": "Nazwa skrócona"
 }

@@ -13,7 +13,8 @@ import { PoleZmiany, RodzajZgloszenia, type ZgloszeniePage } from '../../src/pag
 
 const dane: DaneTs13 = ts13Dane;
 
-test.use({ rola: Rola.UzytkownikPodstawowy });
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
+test.use({ rola: Rola.Administrator });
 
 // Zgłoszenia blokują jednostkę do czasu obsługi – testy po kolei w jednym workerze, żeby dwa testy nie wybrały tej samej
 // wolnej JT (jak TS_06). Dobór jednostki przegląda karty na dev (wolne) – dłuższy limit testu.
@@ -94,6 +95,9 @@ test.describe(
         await expect(wierszZmiany).toBeVisible();
         await expect(wierszZmiany).toContainText(obecnaNazwa);
         await dashboardPage.goto();
+        // „Moje zgłoszenia” – 10 wierszy na stronę, domyślnie od najstarszych: świeże zgłoszenie dopiero po sortowaniu.
+        await dashboardPage.poWczytaniuKolejek();
+        await dashboardPage.sortujMojeZgloszeniaOdNajnowszych();
         const wierszMojegoZgloszenia = dashboardPage.wierszMojegoZgloszenia(zgloszenie.nazwaDluga);
         await expect(wierszMojegoZgloszenia).toHaveCount(1);
         await expect(wierszMojegoZgloszenia).toContainText(StatusZgloszenia.Zarejestrowane);
@@ -111,19 +115,20 @@ test.describe(
           {
             type: 'założenie',
             description:
-              'Nowy adres „ul. Chmielna 89, 00-805 Warszawa”: zmieniane są ulica, nr budynku i kod – przedrostek „ul.” i miasto „Warszawa” to wartości obecne JT na dev. Podgląd grupuje adres w 2 wiersze: „ulica, nr budynku i lokalu” oraz „kod pocztowy i miejscowość”. „Pozostałe dane nie występują jako zmiany” – sekcja bez ról tabeli, niesprawdzane (TODO: data-testid).',
+              'Nowy adres „ul. Chmielna <nr>, 00-805 Warszawa”: nr budynku z buildera (godzina i minuta przebiegu), żeby każdy przebieg zgłaszał inny adres; zmieniane są ulica, nr budynku i kod – przedrostek „ul.” i miasto „Warszawa” to wartości obecne JT na dev. Podgląd grupuje adres w 2 wiersze: „ulica, nr budynku i lokalu” oraz „kod pocztowy i miejscowość”. „Pozostałe dane nie występują jako zmiany” – sekcja bez ról tabeli, niesprawdzane (TODO: data-testid).',
           },
           {
             type: 'do analizy',
             description:
-              'Dev 20.11.2026: wiersz „Adres siedziby – kod pocztowy i miejscowość” ma „Było: 00-116 Warszawa”, „Będzie: 00-805” – bez miejscowości, choć wiersz ulicy zachowuje niezmieniony przedrostek („ul. Chmielna 89”). Możliwy defekt (utrata miasta w SAP) – test czerwony do wyjaśnienia.',
+              'Dev 20.11 i 25.11.2026 (MCP): wiersz „Adres siedziby – kod pocztowy i miejscowość” ma „Było: 00-116 Warszawa”, „Będzie: 00-805” – bez miejscowości, choć wiersz ulicy zachowuje niezmieniony przedrostek („ul. Chmielna <nr>”); „Dane jednostki – Adres siedziby” pokazuje „Chmielna <nr>, 00-805” (bez „ul.” i miasta). Jawne podanie niezmienionego miasta blokuje wysyłkę („Pole Miejscowość nie zostało zmienione.”), więc adresu „… 00-805 Warszawa” nie da się zgłosić. Możliwy defekt (utrata miasta w SAP) – test czerwony do wyjaśnienia.',
           },
         ],
       },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
         // Arrange
-        const { przedrostek, miasto, ulica, nrBudynku, kodPocztowy } = dane.tc72;
+        const { przedrostek, miasto, ulica, kodPocztowy } = dane.tc72;
         const zgloszenie = zbudujDaneZgloszenia('TC-72');
+        const { nrBudynku } = zgloszenie;
         const formularz = await otworzFormularzZmianyJt(dashboardPage);
         await formularz.zmien(PoleZmiany.Ulica, ulica);
         await formularz.zmien(PoleZmiany.NrBudynku, nrBudynku);
@@ -198,7 +203,7 @@ test.describe(
             {
               type: 'defekt',
               description:
-                'Dev 20.11.2026: wyszukiwanie po O-ZSI (Y598) i nazwie krótkiej (BMP ZWS) zwraca „Brak wyników.” – testy tych kryteriów są czerwone.',
+                'Dev 20.11 i 25.11.2026 (MCP): wyszukiwanie po O-ZSI (Y598) i nazwie krótkiej (BMP ZWS) zwraca „Brak wyników.” (Rejestr potwierdza: 9267 / Y6170000 / Y598, „BMP ZWS”) – testy tych kryteriów są czerwone.',
             },
           ],
         },
@@ -222,7 +227,7 @@ test.describe(
         annotation: {
           type: 'defekt',
           description:
-            'Dev 20.11.2026: pod polem „Jednostka (nazwa, MPK lub O-ZSI)” brak informacji „Możesz zgłosić zmianę tylko jednostki technicznej.”.',
+            'Dev 20.11 i 25.11.2026 (MCP): pod polem „Jednostka (nazwa, MPK lub O-ZSI)” brak informacji „Możesz zgłosić zmianę tylko jednostki technicznej.”.',
         },
       },
       async ({ dashboardPage }) => {
@@ -333,7 +338,7 @@ test.describe(
           {
             type: 'defekt',
             description:
-              'Dev 20.11.2026: nazwa pełna z cudzysłowem jest przyjmowana, zgłoszenie zostaje zarejestrowane (fixture je wycofuje). Test celowo czerwony do czasu poprawki.',
+              'Dev 20.11 i 25.11.2026 (MCP): nazwa pełna z cudzysłowem jest przyjmowana, zgłoszenie zostaje zarejestrowane (fixture je wycofuje). Test celowo czerwony do czasu poprawki.',
           },
         ],
       },
@@ -395,7 +400,7 @@ test.describe(
           {
             type: 'defekt',
             description:
-              'Dev 20.11.2026: kalendarz „Zmiana obowiązuje od*” przyjmuje wczorajszą datę (jak TS_16 / TC-111), a [FIG] – od dziś w przyszłość. Test celowo czerwony do czasu poprawki.',
+              'Dev 20.11 i 25.11.2026 (MCP): kalendarz „Zmiana obowiązuje od*” przyjmuje wczorajszą datę (dzień bez `flatpickr-disabled`, mimo opisu pola „od dziś w przyszłość”) (jak TS_16 / TC-111), a [FIG] – od dziś w przyszłość. Test celowo czerwony do czasu poprawki.',
           },
         ],
       },
@@ -428,6 +433,7 @@ test.describe(
         zgloszeniaDoWycofania.push(podglad.adres());
 
         // Assert
+        await podglad.expectLoaded();
         await expect(podglad.status(StatusZgloszenia.Zarejestrowane)).toBeVisible();
         await expect(podglad.daneZgloszenia).toContainText(new RegExp(`Zmiana obowiązuje od\\s*${dataIso(dzis)}`));
       },
@@ -456,15 +462,15 @@ test.describe(
 
     for (const kod of dane.tc85.kodyNiezgodneZMaska) {
       test(
-        `TC-85 Kod pocztowy niezgodny z maską – „${kod}”`,
+        `TC-85 Kod pocztowy niezgodny z formatem 00-000 – „${kod}”`,
         {
           tag: ['@TC-85', TAGI.priorytet.sredni, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e],
           annotation: [
             ZALOZENIE_DANYCH,
             {
-              type: 'defekt',
+              type: 'założenie',
               description:
-                'Dev 20.11.2026: pole nie ma maski 00-000 ([FIG] 22.10) – przyjmuje „02515” i „02-51A” bez zmian; format sprawdzany dopiero przy wysyłce (pod polem „Podaj kod pocztowy w formacie 00-000.” albo toast „Kod pocztowy musi mieć format 00-000.”). Asercja maski (soft) czerwona do czasu poprawki.',
+                'Decyzja 30.11.2026: pole przyjmuje dowolny wpis (np. „05869”) – maska nie blokuje wpisywania. Przy wysyłce system prosi o poprawę na format 00-000 (pod polem „Podaj kod pocztowy w formacie 00-000.” albo toast „Kod pocztowy musi mieć format 00-000.”) i nie przepuszcza formularza.',
             },
           ],
         },
@@ -481,7 +487,7 @@ test.describe(
           await formularz.sprobujWyslac();
 
           // Assert
-          await expect.soft(nowyKod, 'maska 00-000 nie przyjmuje wartości').not.toHaveValue(kod);
+          await expect(nowyKod, 'wpis bez maski pozostaje w polu do poprawy').toHaveValue(kod);
           await expect(formularz.komunikatJedenZ(dane.komunikatyKoduPocztowego)).toBeVisible();
           await expect(formularz.page).toHaveURL(/RequestId=0/);
         },
@@ -524,25 +530,33 @@ test.describe(
           ZALOZENIE_DANYCH,
           {
             type: 'założenie',
-            description: 'Treść komunikatu nieustalona (P-18) – szukany fragment „format”.',
-          },
-          {
-            type: 'defekt',
             description:
-              'Dev 20.11.2026: plik .exe zostaje dodany do listy załączników bez komunikatu (lista dozwolonych formatów tylko w opisie pola). Test celowo czerwony do czasu poprawki.',
+              'Decyzja 30.11.2026: plik w niedozwolonym formacie można załadować (pojawia się na liście załączników), ale przy próbie wysyłki system pokazuje komunikat „Dozwolone są tylko pliki PDF, Word, Excel, PNG, JPEG i TIF.” (toast, dev 25.11.2026, P-18) i nie wysyła formularza. Formularz ma poprawną zmianę, datę i uzasadnienie – jedyną przyczyną blokady jest format pliku.',
           },
         ],
       },
-      async ({ dashboardPage }) => {
+      async ({ dashboardPage, zgloszeniaDoWycofania }) => {
         // Arrange
+        const zgloszenie = zbudujDaneZgloszenia('TC-87');
         const formularz = await otworzFormularzZmianyJt(dashboardPage);
+        await formularz.zmien(PoleZmiany.NazwaKrotka, zgloszenie.nazwaKrotka);
+        await formularz.kalendarz.ustaw(dataZaDni(dane.dniDoZmiany));
+        await formularz.uzasadnienie.fill(zgloszenie.uzasadnienie);
+        await formularz.dodajZalacznik(path.join(KATALOG_PLIKOW, dane.tc87.plik));
+        await expect(
+          formularz.zalacznik(dane.tc87.plik),
+          'plik w niedozwolonym formacie można załadować',
+        ).toBeVisible();
+        // Gdy walidacja nie zadziała, fixture wycofa zgłoszenie otwarte na końcu testu.
+        void zgloszeniaDoWycofania;
 
         // Act
-        await formularz.dodajZalacznik(path.join(KATALOG_PLIKOW, dane.tc87.plik));
+        await formularz.sprobujWyslac();
 
         // Assert
-        await expect(formularz.komunikatZFragmentem(dane.tc87.fragmentKomunikatuFormatu)).toBeVisible();
-        await expect(formularz.zalacznik(dane.tc87.plik)).toHaveCount(0);
+        await expect(formularz.komunikatJedenZ([dane.tc87.komunikatFormatu])).toBeVisible();
+        await expect(formularz.page, 'formularz z niedozwolonym plikiem nie zostaje wysłany').toHaveURL(/RequestId=0/);
+        await expect(formularz.zalacznik(dane.tc87.plik)).toBeVisible();
       },
     );
 

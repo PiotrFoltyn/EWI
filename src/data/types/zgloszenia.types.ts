@@ -39,8 +39,11 @@ export interface DaneTs13 extends DaneZgloszen {
     /** Wiersz zmiany kodu i miejscowości (wartość „<kod> <miasto>”). */
     adresKodIMiejscowosc: string;
   };
-  /** Nowy adres siedziby – zmieniane ulica, nr budynku i kod; przedrostek i miasto to wartości obecne JT na dev. */
-  tc72: { przedrostek: string; miasto: string; ulica: string; nrBudynku: string; kodPocztowy: string };
+  /**
+   * Nowy adres siedziby – zmieniane ulica, nr budynku i kod; przedrostek i miasto to wartości obecne JT na dev.
+   * Nr budynku pochodzi z buildera zgłoszenia (unikalny w każdym przebiegu).
+   */
+  tc72: { przedrostek: string; miasto: string; ulica: string; kodPocztowy: string };
   /** Jednostka techniczna o znanych identyfikatorach (tylko odczyt – wyszukiwanie bez wysyłki). */
   tc75: { nazwaPelna: string; kryteria: KryteriumWyszukiwania[]; informacjaPodPolem: string };
   tc76: { mpkKoc: string };
@@ -52,8 +55,8 @@ export interface DaneTs13 extends DaneZgloszen {
   tc85: { kodyNiezgodneZMaska: string[] };
   /** Pliki z `src/data/pliki`. */
   tc86: { plik: string };
-  /** Fragment komunikatu o dozwolonych formatach ([ZAŁOŻENIE] – treść nieustalona, P-18). */
-  tc87: { plik: string; fragmentKomunikatuFormatu: string };
+  /** Niedozwolony załącznik (ładuje się) i komunikat blokady wysyłki (toast, dev 25.11.2026). */
+  tc87: { plik: string; komunikatFormatu: string };
 }
 
 /** Dane stałe TS_17 – ograniczenia składania zgłoszeń zmiany i likwidacji. */
@@ -88,16 +91,46 @@ export interface DaneTs18 {
 
 /** Dane stałe TS_14 – zgłoszenie zmiany KOC, SJO i Pionu (role „Zgłaszający KOC/SJO/Pion”). */
 export interface DaneTs14 extends DaneZgloszen {
+  /** Typ jednostki technicznej w podglądzie zgłoszenia (TC-97). */
   typJednostkiJt: string;
+  /** Liczba dni w przyszłość dla „Zmiana obowiązuje od”. */
+  dniDoZmiany: number;
+  /** Opcje listy „Rodzaj zgłoszenia*” w kolejności z aplikacji (dev 25.11.2026). */
+  rodzajeZgloszenia: string[];
+  /** Pole w „Zmiany do wprowadzenia” dla nazwy długiej (podgląd nazywa ją „Nazwa”). */
+  poleWPodgladzieNazwyDlugiej: string;
+  /** Typy jednostek zmienianych przez „Zgłaszający KOC/SJO/Pion” – filtry Rejestru i typ w podglądzie. */
+  jednostki: Record<'koc' | 'sjo' | 'pion', { filtry: UstawieniaFiltrow; typWPodgladzie: string }>;
+  /** KOC typu „Departament” → „Biuro”: filtr Rejestru i fragment podpowiedzi „i” (P-20). */
+  tc91: { nowyTyp: string; fragmentPodpowiedzi: string };
+  /** SJO z MPK na literę Z – dodanie jednostki wewnętrznej. */
+  tc94: { filtry: UstawieniaFiltrow };
+  /** KOC z MPK na literę Y – bez jednostek wewnętrznych. */
+  tc96: { filtry: UstawieniaFiltrow };
+  /** Oddział (typ niedozwolony dla roli) i KOC (dozwolony) – wyszukiwarka formularza zmiany. */
+  tc399: { filtryOddzialu: UstawieniaFiltrow; filtryKoc: UstawieniaFiltrow };
 }
 
 /** Dane stałe TS_15 – zmiana przeznaczenia MPK jednostki technicznej (akceptacja kosztów). */
-export type DaneTs15 = DaneZgloszen;
+export interface DaneTs15 extends DaneZgloszen {
+  /** Filtry Rejestru dla aktywnej JT kosztowej (TC-101) – zablokowane: filtr „Rodzaj MPK” bez kodu „W”. */
+  filtryJtKosztowej: UstawieniaFiltrow;
+  /** Powód odrzucenia kosztów wpisywany przez akceptującego (TC-105). */
+  komentarzOdrzucenia: string;
+  /** Komunikat walidacji pustego „Komentarz dla zgłaszającego” w oknie „Odrzucić koszty?” (TC-104). */
+  komunikatBrakuKomentarza: string;
+  /** Jedyne akcje akceptującego po pobraniu zgłoszenia do obsługi (TC-103). */
+  akcjeAkceptujacego: string[];
+}
 
 /** Dane stałe TS_16 – zgłoszenie likwidacji. */
 export interface DaneTs16 extends DaneZgloszen {
   /** Liczba dni w przyszłość dla daty likwidacji (TC-107, TC-114). */
   dniDoLikwidacji: number;
+  /** Likwidacja KOC / SJO / Pionu (TC-108 – TC-110): filtry Rejestru i typ w podglądzie. */
+  jednostki: Record<'koc' | 'sjo' | 'pion', { filtry: UstawieniaFiltrow; typWPodgladzie: string }>;
+  /** KOC z literą Z i aktywną jednostką wewnętrzną; fragment komunikatu o jednostkach podrzędnych (P-25). */
+  tc116: { filtry: UstawieniaFiltrow; fragmentKomunikatu: string };
 }
 
 /** Dane stałe TS_19 – weryfikacja zgłoszenia zmiany i likwidacji (Administrator). */

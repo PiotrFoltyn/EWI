@@ -242,11 +242,18 @@ test.describe(
       'TC-201 Administrator zgłasza jednostkę techniczną',
       {
         tag: ['@TC-201', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e],
-        annotation: {
-          type: 'założenie',
-          description:
-            'Utworzenie JT niekosztowej (nazwy z datą i godziną, obszar i adres z .json). Sprzątanie: Administrator wycofuje własne zgłoszenie (`zgloszeniaDoWycofania`).',
-        },
+        annotation: [
+          {
+            type: 'założenie',
+            description:
+              'Utworzenie JT niekosztowej (nazwy z datą i godziną, obszar i adres z .json). Sprzątanie: Administrator wycofuje własne zgłoszenie (`zgloszeniaDoWycofania`).',
+          },
+          {
+            type: 'założenie',
+            description:
+              'P-38 (zmiana 25.11.2026): na potrzeby testów Administrator może wszystko – uwaga arkusza „administrator nie składa zgłoszeń KOC/SJO/Pion” nie jest sprawdzana. Zgłoszenia KOC/SJO/Pion Administratora: TS_14, TS_16 (defekt).',
+          },
+        ],
       },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
         // Arrange

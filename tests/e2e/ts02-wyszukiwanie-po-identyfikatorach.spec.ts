@@ -7,7 +7,7 @@ import type { DaneTs02 } from '../../src/data/types/rejestr-jednostek.types';
 const dane: DaneTs02 = ts02Dane;
 
 // Rola jest opcją workera (logowanie raz na worker), dlatego ustawiana na poziomie pliku – jeden plik = jeden scenariusz.
-// TODO [ZAŁOŻENIE]: zmienić na Rola.UzytkownikPodstawowy po założeniu konta na środowisku.
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
 test.use({ rola: Rola.Administrator });
 
 test.describe(
@@ -114,7 +114,8 @@ test.describe(
         tag: ['@TC-09', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, '@KO-16.6'],
         annotation: {
           type: 'założenie',
-          description: 'P-03 / K-07: wyszukiwanie fragmentem obejmuje identyfikatory Nie można wyszukiwać fragmentem MPK, który nie występuje w żadnym identyfikatorze.',
+          description:
+            'P-03 / K-07: wyszukiwanie fragmentem obejmuje identyfikatory Nie można wyszukiwać fragmentem MPK, który nie występuje w żadnym identyfikatorze.',
         },
       },
       async ({ dashboardPage }) => {

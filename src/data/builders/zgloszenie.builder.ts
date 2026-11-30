@@ -68,7 +68,7 @@ export function zbudujDaneZgloszenia(idPrzypadku: string): DaneZgloszenia {
 /** Kompletne dane zgłoszenia utworzenia jednostki – pola formularza i uzasadnienia. */
 export interface DaneZgloszeniaUtworzenia {
   /** Pola formularza: stałe (obszar, pion, adres) + unikalne nazwy i nr budynku. */
-  jednostka: DaneNowejJednostki & { nazwaPelna: string; nazwaKrotka: string };
+  jednostka: DaneNowejJednostki & { nazwaPelna: string; nazwaKrotka: string; nrBudynku: string };
   uzasadnienie: string;
   uzasadnienieKosztow: string;
 }

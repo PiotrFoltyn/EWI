@@ -8,7 +8,8 @@ import { escapujRegex } from '../../src/utils/wzorce';
 
 const dane: DaneTs48 = ts48Dane;
 
-test.use({ rola: Rola.UzytkownikPodstawowy });
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
+test.use({ rola: Rola.Administrator });
 
 const BRAK_FILTRA =
   'Dev 23.11.2026: panel „Filtry” Rejestru ma „Ilość wierszy na stronie”, „Status”, „Typ jednostki”, „Region”, „Rodzaj MPK”, „Pion” – brak filtra';

@@ -90,6 +90,8 @@ export interface ZlozoneUtworzenie {
   nazwaPelna: string;
   /** Uzasadnienie kosztów (wpisywane tylko przy odpowiedzi „Tak” o ewidencję kosztów). */
   uzasadnienieKosztow: string;
+  /** Nr budynku siedziby z buildera (unikalny w przebiegu) – do sprawdzania adresu na podglądzie i parametryzacji. */
+  nrBudynku: string;
 }
 
 /**
@@ -115,7 +117,12 @@ export async function zlozUtworzenieJt(
   await formularz.ustawEwidencjeKosztow(kosztowe, uzasadnienieKosztow);
   const podglad = await formularz.wyslij(uzasadnienie);
   doSprzatania.push(podglad.adres());
-  return { adres: podglad.adres(), nazwaPelna: jednostka.nazwaPelna, uzasadnienieKosztow };
+  return {
+    adres: podglad.adres(),
+    nazwaPelna: jednostka.nazwaPelna,
+    uzasadnienieKosztow,
+    nrBudynku: jednostka.nrBudynku,
+  };
 }
 
 /**
@@ -145,7 +152,12 @@ export async function zlozUtworzenieTypu(
   }
   const podglad = await formularz.wyslij(uzasadnienie);
   doSprzatania.push(podglad.adres());
-  return { adres: podglad.adres(), nazwaPelna: jednostka.nazwaPelna, uzasadnienieKosztow };
+  return {
+    adres: podglad.adres(),
+    nazwaPelna: jednostka.nazwaPelna,
+    uzasadnienieKosztow,
+    nrBudynku: jednostka.nrBudynku,
+  };
 }
 
 /**
@@ -181,7 +193,13 @@ export async function zlozUtworzenieZJednostkamiWewnetrznymi(
   }
   const podglad = await formularz.wyslij(uzasadnienie);
   doSprzatania.push(podglad.adres());
-  return { adres: podglad.adres(), nazwaPelna: jednostka.nazwaPelna, uzasadnienieKosztow, nazwyWewnetrznych };
+  return {
+    adres: podglad.adres(),
+    nazwaPelna: jednostka.nazwaPelna,
+    uzasadnienieKosztow,
+    nrBudynku: jednostka.nrBudynku,
+    nazwyWewnetrznych,
+  };
 }
 
 /**

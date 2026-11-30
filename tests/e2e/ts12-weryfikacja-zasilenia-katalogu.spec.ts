@@ -6,7 +6,8 @@ import { TAGI } from '../../src/data/tagi';
 import type { DaneTs12 } from '../../src/data/types/import.types';
 import { expect, test } from '../../src/fixtures';
 import type { DashboardPage } from '../../src/pages/dashboard.page';
-import { type ImportJednostekPage, KolumnaHistoriiImportow } from '../../src/pages/import-jednostek.page';
+import { sciezkaPlikuMigracji } from '../../src/config/pliki-migracji';
+import { CZAS_IMPORTU, type ImportJednostekPage, KolumnaHistoriiImportow } from '../../src/pages/import-jednostek.page';
 import { KategoriaImportu } from '../../src/pages/raport-importu.page';
 import { ADRES_ZARZADZANIA } from '../../src/pages/zarzadzanie.page';
 
@@ -15,11 +16,23 @@ const dane: DaneTs12 = ts12Dane;
 // TC-65 – TC-69 – Administrator (import jest w Zarządzanie); TC-70 – Użytkownik podstawowy w osobnym kontekście.
 test.use({ rola: Rola.Administrator });
 
-const ZALOZENIE_BEZ_IMPORTU = {
+// Migracja (import wzorcowych plików) nadpisuje jednostki dev i trwa minuty – testy pliku sekwencyjnie, żeby importy
+// TC-65 i TC-67 nie nakładały się na siebie.
+test.describe.configure({ mode: 'default' });
+
+const ZALOZENIE_MIGRACJI = {
   type: 'założenie',
   description:
-    'P-49: import tylko przed uruchomieniem, dev jest współdzielony – testy NIE importują plików, tylko weryfikują import wzorcowych plików (Temat 5013 27.10 + MPK_DICT 28.10) z historii importów dev (13.11.2026).',
+    'Test sam wykonuje migrację: import wzorcowych plików (Temat 5013 27.10 + MPK_DICT 28.10) z folderu EWI_PLIKI_MIGRACJI_KATALOG. Historia importów dev nie jest stała (24.11.2026: brak wpisu z 13.11 w części przebiegów), więc testy nie polegają na wcześniejszych importach. Import nadpisuje jednostki współdzielonego dev (P-49 – świadoma zgoda zespołu, 24.11.2026).',
 };
+
+/**
+ * Ścieżki wzorcowych plików migracji – liczone w teście, żeby brak folderu nie blokował listowania pozostałych testów.
+ * @returns ścieżki plików Temat 5013 i MPK_DICT
+ */
+function plikiMigracji(): { temat5013: string; mpkDict: string } {
+  return { temat5013: sciezkaPlikuMigracji(dane.plikTemat5013), mpkDict: sciezkaPlikuMigracji(dane.plikMpkDict) };
+}
 
 /**
  * Otwiera zakładkę „Import jednostek” w panelu Zarządzanie.
@@ -39,7 +52,7 @@ test.describe(
       {
         tag: ['@TC-65', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
         annotation: [
-          ZALOZENIE_BEZ_IMPORTU,
+          ZALOZENIE_MIGRACJI,
           {
             type: 'założenie',
             description:
@@ -48,20 +61,24 @@ test.describe(
           {
             type: 'do analizy',
             description:
-              'Arkusz (18.11): 17 350 + 30 + 38 + 24 707 = 42 125 jednostek; raport EWI (dev 20.11.2026): 42 111; unia MPK z kolumn JO1–JO3 obu plików: 42 112. Liczby z arkusza liczone po kolumnie „Kod jednostki MPK” – do wyjaśnienia z analitykiem.',
+              'Oczekiwane 42 111 jednostek = raport EWI (dev 20.11 i 24.11.2026). Arkusz (18.11) zakłada 42 125 (17 350 + 30 + 38 + 24 707, liczone po kolumnie „Kod jednostki MPK”); unia MPK z kolumn JO1–JO3 obu plików: 42 112 – do wyjaśnienia z analitykiem.',
           },
         ],
       },
       async ({ dashboardPage }) => {
+        test.setTimeout(CZAS_IMPORTU + 5 * 60_000);
+
         // Arrange
-        const { mpkWspolnych, mpkTylkoWTemat5013, mpkAktywnychTylkoWMpkDict, mpkZlikwidowanychZMpkDict } = dane.tc65;
-        const oczekiwanaLiczbaJednostek =
-          mpkWspolnych + mpkTylkoWTemat5013 + mpkAktywnychTylkoWMpkDict + mpkZlikwidowanychZMpkDict;
+        const oczekiwanaLiczbaJednostek = dane.tc65.liczbaJednostek;
+        const pliki = plikiMigracji();
         const importJednostek = await otworzImport(dashboardPage);
-        const wiersz = importJednostek.wierszImportu(dane.plikTemat5013, dane.plikMpkDict);
+        const migracja = await importJednostek.importuj(pliki);
+        await expect(importJednostek.komorka(migracja, KolumnaHistoriiImportow.Status)).toHaveText(
+          dane.statusZakonczonegoImportu,
+        );
 
         // Act
-        const raport = await importJednostek.otworzRaport(wiersz);
+        const raport = await importJednostek.otworzRaport(migracja);
 
         // Assert
         const liczbaJednostek = await raport.liczbaJednostek();
@@ -70,7 +87,7 @@ test.describe(
           sumaKategorii += await raport.licznik(kategoria);
         }
         expect(sumaKategorii, 'suma kategorii = liczba jednostek w raporcie').toBe(liczbaJednostek);
-        expect(liczbaJednostek, 'liczba jednostek = unikalne MPK z obu plików').toBe(oczekiwanaLiczbaJednostek);
+        expect(liczbaJednostek, 'liczba jednostek w raporcie migracji').toBe(oczekiwanaLiczbaJednostek);
       },
     );
 
@@ -117,35 +134,38 @@ test.describe(
       {
         tag: ['@TC-67', TAGI.priorytet.wysoki, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
         annotation: [
-          ZALOZENIE_BEZ_IMPORTU,
+          ZALOZENIE_MIGRACJI,
           {
             type: 'założenie',
             description:
-              'Ponowny import = import wzorcowych plików wykonany na dev 13.11.2026 po pierwszym zasileniu (poprzedni wiersz historii). Wynik sprawdzany w historii importów: 0 dodanych, 0 zmienionych, ta sama liczba jednostek.',
+              'Migracja wzorcowych plików, a potem ponowny import tych samych plików. Wynik sprawdzany w historii importów: 0 dodanych, 0 zmienionych, ta sama liczba jednostek co po migracji.',
           },
         ],
       },
       async ({ dashboardPage }) => {
+        test.setTimeout(2 * CZAS_IMPORTU + 5 * 60_000);
+
         // Arrange
-        const zarzadzanie = await dashboardPage.otworzZarzadzanie();
-
-        // Act
-        const importJednostek = await zarzadzanie.otworzImport();
-
-        // Assert
-        const ponowny = importJednostek.wierszImportu(dane.plikTemat5013, dane.plikMpkDict);
-        const poprzedni = importJednostek.wierszPoprzedniegoImportu(ponowny);
-        await expect(importJednostek.komorka(poprzedni, KolumnaHistoriiImportow.Status)).toHaveText(
+        const pliki = plikiMigracji();
+        const importJednostek = await otworzImport(dashboardPage);
+        const migracja = await importJednostek.importuj(pliki);
+        await expect(importJednostek.komorka(migracja, KolumnaHistoriiImportow.Status)).toHaveText(
           dane.statusZakonczonegoImportu,
         );
-        const jednostekPoprzednio = await importJednostek.liczba(poprzedni, KolumnaHistoriiImportow.Jednostki);
+        // Liczba odczytana przed ponownym importem – `migracja` wskazuje zawsze najnowszy wiersz historii.
+        const jednostekPoMigracji = await importJednostek.liczba(migracja, KolumnaHistoriiImportow.Jednostki);
+
+        // Act
+        const ponowny = await importJednostek.importuj(pliki);
+
+        // Assert
         await expect(importJednostek.komorka(ponowny, KolumnaHistoriiImportow.Status)).toHaveText(
           dane.statusZakonczonegoImportu,
         );
         await expect(importJednostek.komorka(ponowny, KolumnaHistoriiImportow.Dodane)).toHaveText('0');
         await expect(importJednostek.komorka(ponowny, KolumnaHistoriiImportow.Zmienione)).toHaveText('0');
         await expect(importJednostek.komorka(ponowny, KolumnaHistoriiImportow.Jednostki)).toHaveText(
-          String(jednostekPoprzednio),
+          String(jednostekPoMigracji),
         );
       },
     );

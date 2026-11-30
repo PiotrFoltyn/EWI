@@ -1,7 +1,7 @@
 {
   "nowaJednostka": {
     "obszar": "Obszar Operacji",
-    "pion": "Brak",
+    "pion": "Poza pionem",
     "przedrostek": "ul.",
     "ulica": "Puławska",
     "nrBudynku": "15",
@@ -9,11 +9,8 @@
     "kodPocztowy": "02-515",
     "miasto": "Warszawa"
   },
-  "ulicaNumer": "ul. Puławska 15/3",
   "tc371": {
-    "ps": "9114",
-    "numerRozliczeniowy": "10200003",
-    "wartosc": "911410200003"
+    "numerRozliczeniowy": "10200003"
   },
   "numeryRozliczenioweJt": ["10200003", "10201068"],
   "opcjeRodzajuMpk": ["W", "H", "E"],

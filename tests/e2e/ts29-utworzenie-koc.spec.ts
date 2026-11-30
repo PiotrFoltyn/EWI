@@ -1,8 +1,8 @@
+import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION } from '../../src/data/blokady';
 import {
   OdpowiedzJednostekWewnetrznych,
   WariantJednostekWewnetrznych,
 } from '../../src/components/jednostki-wewnetrzne.component';
-import { znajdzKonto } from '../../src/config/konta';
 import { type DaneZgloszeniaUtworzenia, zbudujDaneUtworzenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts29Dane from '../../src/data/json/ts29-utworzenie-koc.json';
 import { Rola } from '../../src/data/rola';
@@ -15,7 +15,8 @@ import type { DaneNowejJednostki, ZgloszeniePage } from '../../src/pages/zglosze
 
 const dane: DaneTs29 = ts29Dane;
 
-test.use({ rola: Rola.ZglaszajacyKocSjoPion });
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
+test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ timeout: 180_000 });
 
@@ -27,7 +28,7 @@ const ZALOZENIE_FORMULARZA = {
 
 /**
  * Otwiera formularz utworzenia KOC (kafelek „KOC”) i wypełnia pola wspólne.
- * @param dashboard - dashboard Zgłaszającego KOC/SJO/Pion
+ * @param dashboard - dashboard zgłaszającego (Administrator, P-38)
  * @param idPrzypadku - identyfikator przypadku
  * @param stale - stałe pola nowej jednostki (domyślnie z .json)
  * @returns formularz i dane zgłoszenia
@@ -58,10 +59,7 @@ test.describe(
   'TS_29 – Zgłoszenie utworzenia KOC z jednostkami wewnętrznymi i bez',
   { tag: ['@TS_29', '@BR-ZGL-01', '@BR-ZGL-02', '@BR-PAR-01', '@KO-1', '@KO-26.2', '@KO-26.3'] },
   () => {
-    test.fixme(
-      !znajdzKonto(Rola.ZglaszajacyKocSjoPion),
-      'Brak konta „Zgłaszający KOC/SJO/Pion” na dev – uzupełnij EWI_ZGLASZAJACY_KOC_SJO_PION_* w .env.',
-    );
+    test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
     test(
       'TC-211 Utworzenie KOC bez jednostek wewnętrznych',

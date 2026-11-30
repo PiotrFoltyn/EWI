@@ -1,5 +1,4 @@
-import { znajdzKonto } from '../../src/config/konta';
-import { BRAK_KONTA_KOC } from '../../src/data/blokady';
+import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION } from '../../src/data/blokady';
 import { zbudujDaneUtworzenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts31Dane from '../../src/data/json/ts31-utworzenie-pionu.json';
 import { Rola } from '../../src/data/rola';
@@ -10,18 +9,19 @@ import { StatusZgloszenia } from '../../src/pages/podglad-zgloszenia.page';
 
 const dane: DaneTs31 = ts31Dane;
 
-test.use({ rola: Rola.ZglaszajacyKocSjoPion });
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
+test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ timeout: 180_000 });
 
 const ZALOZENIE_FORMULARZA = {
   type: 'założenie',
   description:
-    'Formularz Pionu niezweryfikowany na dev (brak konta roli): pola jak formularz JT (23.11.2026), bez pytania o jednostki wewnętrzne i sekcji kosztów (P-41 – wg [FIG]). Kafelek „Nowe zgłoszenie – Pion” ([ZAŁOŻENIE]). Zarejestrowane zgłoszenia wycofuje `zgloszeniaDoWycofania`.',
+    'Formularz Pionu niezweryfikowany na dev (Administrator nie zgłasza utworzenia Pionu – defekt P-38): pola jak formularz JT (23.11.2026), bez pytania o jednostki wewnętrzne i sekcji kosztów (P-41 – wg [FIG]). Kafelek „Nowe zgłoszenie – Pion” ([ZAŁOŻENIE]). Zarejestrowane zgłoszenia wycofuje `zgloszeniaDoWycofania`.',
 };
 
 test.describe('TS_31 – Zgłoszenie utworzenia Pionu', { tag: ['@TS_31', '@BR-ZGL-01', '@BR-ZGL-09', '@KO-1'] }, () => {
-  test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
+  test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
   test(
     'TC-223 Utworzenie Pionu',

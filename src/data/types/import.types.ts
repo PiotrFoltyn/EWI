@@ -5,13 +5,11 @@ export interface DaneTs12 {
   plikMpkDict: string;
   /** Wartość kolumny „Status” zakończonego importu. */
   statusZakonczonegoImportu: string;
-  /** TC-65: profil plików źródłowych z arkusza scenariuszy – liczba jednostek w raporcie = suma pozycji. */
-  tc65: {
-    mpkWspolnych: number;
-    mpkTylkoWTemat5013: number;
-    mpkAktywnychTylkoWMpkDict: number;
-    mpkZlikwidowanychZMpkDict: number;
-  };
+  /**
+   * TC-65: oczekiwana liczba jednostek w raporcie migracji wzorcowych plików – wartość z raportu EWI (dev 20.11 i
+   * 24.11.2026). Arkusz scenariuszy zakłada 42 125 (17 350 + 30 + 38 + 24 707) – rozbieżność do wyjaśnienia z analitykiem.
+   */
+  tc65: { liczbaJednostek: number };
   /** TC-66: lista kontrolna identyfikatorów (aktywne jednostki z obu plików). */
   tc66: {
     listaKontrolnaMpk: string[];

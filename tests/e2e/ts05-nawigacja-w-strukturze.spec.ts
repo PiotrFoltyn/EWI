@@ -8,7 +8,7 @@ import { EtykietaPola } from '../../src/pages/karta-jednostki.page';
 const dane: DaneTs05 = ts05Dane;
 
 // Rola jest opcją workera (logowanie raz na worker), dlatego ustawiana na poziomie pliku – jeden plik = jeden scenariusz.
-// TODO [ZAŁOŻENIE]: zmienić na Rola.UzytkownikPodstawowy po założeniu konta na środowisku.
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
 test.use({ rola: Rola.Administrator });
 
 const ZALOZENIE_DANYCH_DEV = {

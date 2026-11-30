@@ -420,14 +420,16 @@ export class DashboardPage extends BasePage {
   }
 
   /**
-   * Otwiera formularz „Nowe zgłoszenie” (przycisk „+ Nowe zgłoszenie”) i wybiera rodzaj zgłoszenia.
+   * Otwiera formularz „Nowe zgłoszenie” i wybiera rodzaj zgłoszenia. Wejście zależy od roli (dev 25.11.2026):
+   * „+ Nowe zgłoszenie” (Użytkownik podstawowy, P-70) albo kafelek „Nowe zgłoszenie – jednostka techniczna +”
+   * (Administrator) – oba otwierają ten sam formularz z listą „Rodzaj zgłoszenia*”.
    * @param rodzaj - rodzaj zgłoszenia
    * @returns załadowany formularz z wybranym rodzajem
    */
   async otworzNoweZgloszenie(rodzaj: RodzajZgloszenia): Promise<ZgloszeniePage> {
     // Przycisk jest tylko na dashboardzie – test mógł wcześniej przejść na inny ekran.
     await this.goto();
-    await this.przyciskNoweZgloszenie.click();
+    await this.przyciskNoweZgloszenie.or(this.przyciskNoweZgloszenieJt).click();
     const formularz = new ZgloszeniePage(this.page);
     await formularz.expectLoaded();
     await formularz.wybierzRodzaj(rodzaj);

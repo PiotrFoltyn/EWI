@@ -301,6 +301,24 @@ export class KartaJednostkiPage extends BasePage {
     return this.otworzFormularz(this.przyciskZglosLikwidacje);
   }
 
+  /**
+   * Przycisk „Zgłoś jednostki wewnętrzne (zgłoszenie zmiany)” – karta KOC / SJO utworzonej z odpowiedzią
+   * „Nie – dodam później” (TC-95).
+   * TODO [ZAŁOŻENIE]: etykieta z TS_14 / [FIG] – niezweryfikowana na dev (brak konta „Zgłaszający KOC/SJO/Pion”).
+   * @returns lokator przycisku
+   */
+  get przyciskZglosJednostkiWewnetrzne(): Locator {
+    return this.page.getByRole('main').getByRole('button', { name: 'Zgłoś jednostki wewnętrzne (zgłoszenie zmiany)' });
+  }
+
+  /**
+   * Otwiera formularz zmiany z wybraną jednostką i sekcją dodawania jednostek wewnętrznych.
+   * @returns załadowany formularz zgłoszenia
+   */
+  async zglosJednostkiWewnetrzne(): Promise<ZgloszeniePage> {
+    return this.otworzFormularz(this.przyciskZglosJednostkiWewnetrzne);
+  }
+
   private async otworzFormularz(przycisk: Locator): Promise<ZgloszeniePage> {
     await przycisk.click();
     const formularz = new ZgloszeniePage(this.page);

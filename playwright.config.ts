@@ -19,9 +19,12 @@ export default defineConfig({
     baseURL: process.env.EWI_BASE_URL || DOMYSLNY_BASE_URL,
     locale: 'pl-PL',
     timezoneId: 'Europe/Warsaw',
-    trace: 'on-first-retry',
+    // Materiały z nieudanych testów (test-results/<test>/ i raport HTML): nagranie wideo, trace i zrzut ekranu.
+    // Uwaga: rozszerzenie VS Code z „playwright.reuseBrowser” (Show browser) nie nagrywa wideo ani trace – do analizy
+    // błędów uruchamiaj z terminala (`npx playwright test --grep ...`) albo wyłącz to ustawienie.
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    video: { mode: 'on', size: { width: 1280, height: 720 } },
   },
   projects: [
     {

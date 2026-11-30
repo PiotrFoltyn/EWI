@@ -5,8 +5,28 @@
 export const BRAK_KONTA_KOC =
   'Brak konta „Zgłaszający KOC/SJO/Pion” na dev – uzupełnij EWI_ZGLASZAJACY_KOC_SJO_PION_* w .env.';
 
+/**
+ * P-38 + zasada „domyślnie konto Administratora”: Administrator składa też zgłoszenia utworzenia KOC / SJO / Pionu.
+ * Dev 25.11.2026: jedyny kafelek Administratora to „Nowe zgłoszenie – jednostka techniczna +”, a „Typ jednostki” w
+ * formularzu utworzenia jest zablokowany na „Jednostka techniczna”.
+ */
+export const DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION =
+  'Defekt (P-38): Administrator nie może zgłosić utworzenia KOC/SJO/Pion – tylko kafelek „Nowe zgłoszenie – jednostka techniczna +”, „Typ jednostki” zablokowany na JT (dev 25.11.2026). Po poprawce usuń fixme.';
+
+/**
+ * P-38 + zasada „domyślnie konto Administratora”: decyzję kosztową podejmuje Administrator. Dev 25.11.2026
+ * (zgłoszenie 166): na zgłoszeniu w „Akceptacji kosztów” Administrator ma tylko „Przejmij”, a po przejęciu – żadnej
+ * akcji („Akceptacja kosztów: Oczekuje na decyzję”).
+ */
+export const DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW =
+  'Defekt (P-38): Administrator nie podejmie decyzji kosztowej – na zgłoszeniu w „Akceptacji kosztów” ma tylko „Przejmij”, po przejęciu brak „Akceptuj koszty” / „Odrzuć” (dev 25.11.2026, zgłoszenie 166). Po poprawce usuń fixme.';
+
 export const BRAK_KONTA_AKCEPTUJACEGO =
   'Brak konta „Akceptujący koszty” na dev – uzupełnij EWI_AKCEPTUJACY_KOSZTY_* w .env.';
+
+/** Dobór JT kosztowej (TS_15 / TC-101, TS_32 / TC-231) – Rejestr nie filtruje po ewidencji kosztów. */
+export const BRAK_FILTRA_JT_KOSZTOWEJ =
+  'Blokada danych: filtr „Rodzaj MPK” nie ma kodu „W” (dev 25.11.2026) – brak sposobu doboru JT kosztowej.';
 
 export const DEFEKT_ZAPISU_PARAMETRYZACJI =
   'Dev 23.11.2026 (zgłoszenie JT 117): „Zapisz parametryzacje” odrzuca wypełniony formularz – „This field is required.” przy polach zablokowanych i pustych (Region O-ZSI, O-ZSI jednostki nadrzędnej, PS jednostki wspierającej). Do zgłoszenia jako defekt; po poprawce usuń fixme.';

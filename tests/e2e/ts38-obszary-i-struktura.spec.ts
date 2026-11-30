@@ -7,7 +7,8 @@ import { expect, test } from '../../src/fixtures';
 
 const dane: DaneTs38 = ts38Dane;
 
-test.use({ rola: Rola.UzytkownikPodstawowy });
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
+test.use({ rola: Rola.Administrator });
 
 const BRAK_ZARZADZANIA_OBSZARAMI =
   'Dev 23.11.2026: panel „Zarządzanie” ma tylko „Słowniki” (Kod regionu, Kod spółki, Departamenty / biora, Rodzaj MPK, Typ jednostki, Typ jednostki / MPK) i „Import jednostek” – brak zarządzania obszarami (BR-ZGL-09, [FIG] 22.10).';

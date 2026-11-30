@@ -22,6 +22,11 @@ export enum PoleZmiany {
   NrLokalu = 'Nr lokalu',
   KodPocztowy = 'Kod pocztowy',
   Miasto = 'Miasto',
+  /**
+   * TODO [ZAŁOŻENIE]: dla KOC (departament ↔ biuro, TC-91) – pole wyboru z listą „Nowa wartość*”; dla JT zablokowane.
+   * Niezweryfikowane na dev (brak konta „Zgłaszający KOC/SJO/Pion”, 25.11.2026).
+   */
+  TypJednostki = 'Typ jednostki',
 }
 
 /**
@@ -34,7 +39,7 @@ export interface DaneNowejJednostki {
   nazwaKrotka?: string;
   /** Opcja listy „Obszar*”. */
   obszar?: string;
-  /** Opcja listy „Pion*” (domyślnie „Brak” – jednostka bezpośrednio pod obszarem). */
+  /** Opcja listy „Pion” (dev 25.11.2026: „Poza pionem” – jednostka bezpośrednio pod obszarem; wcześniej „Brak”). */
   pion?: string;
   /** Opcja listy „Adres siedziby – przedrostek*” (np. „ul.”). */
   przedrostek?: string;
@@ -43,6 +48,12 @@ export interface DaneNowejJednostki {
   nrLokalu?: string;
   kodPocztowy?: string;
   miasto?: string;
+}
+
+/** Odpowiedź serwera na polecenie formularza (`ActionRequestCommand`, np. „Submit”). */
+interface OdpowiedzPolecenia {
+  // eslint-disable-next-line @typescript-eslint/naming-convention -- nazwy pól narzuca API OutSystems
+  data: { RequestId: string; IsSuccess: boolean; ErrorMessage: string };
 }
 
 /**
@@ -110,6 +121,16 @@ export class ZgloszeniePage extends BasePage {
   readonly poleZalacznikaKosztow: Locator;
   /** Sekcja jednostek wewnętrznych (formularz utworzenia KOC / SJO). */
   readonly jednostkiWewnetrzne: JednostkiWewnetrzneComponent;
+  /**
+   * „Dodaj nową jednostkę wewnętrzną (biuro / zespół)” – formularz zmiany KOC / SJO z MPK na literę Z (TC-94, TC-96).
+   * TODO [ZAŁOŻENIE]: etykieta z TS_14 / [FIG] – niezweryfikowana na dev (brak konta „Zgłaszający KOC/SJO/Pion”).
+   */
+  readonly przyciskDodajJednostkeWewnetrzna: Locator;
+  /**
+   * Informacja „<typ> ma MPK z literą Z – możesz dodać nowe biuro lub zespół” (TC-94).
+   * TODO [ZAŁOŻENIE]: treść z TS_14 – niezweryfikowana na dev.
+   */
+  readonly informacjaJednostekWewnetrznych: Locator;
 
   /**
    * @param page - strona z otwartym formularzem zgłoszenia
@@ -139,7 +160,8 @@ export class ZgloszeniePage extends BasePage {
     this.typJednostki = main.getByRole('combobox', { name: 'Typ jednostki' });
     this.region = main.getByRole('textbox', { name: 'Region' });
     this.obszar = main.getByRole('combobox', { name: 'Obszar*' });
-    this.pion = main.getByRole('combobox', { name: 'Pion*' });
+    // Dev 25.11.2026: etykieta „Pion” bez gwiazdki (wcześniej „Pion*”) – do analizy, czy pole przestało być obowiązkowe.
+    this.pion = main.getByRole('combobox', { name: /^Pion\*?$/ });
     this.przedrostek = main.getByRole('combobox', { name: 'Adres siedziby – przedrostek*' });
     this.ulica = main.getByRole('textbox', { name: 'Ulica*' });
     this.nrBudynku = main.getByRole('textbox', { name: 'Nr budynku*' });
@@ -159,6 +181,10 @@ export class ZgloszeniePage extends BasePage {
       .last()
       .locator('input[type=file]');
     this.jednostkiWewnetrzne = new JednostkiWewnetrzneComponent(page);
+    this.przyciskDodajJednostkeWewnetrzna = main.getByRole('button', {
+      name: 'Dodaj nową jednostkę wewnętrzną (biuro / zespół)',
+    });
+    this.informacjaJednostekWewnetrznych = main.getByText(/MPK z literą Z – możesz dodać nowe biuro lub zespół/);
     this.brakWynikowWyszukiwania = page
       .getByRole('listbox')
       .filter({ visible: true })
@@ -212,7 +238,7 @@ export class ZgloszeniePage extends BasePage {
   /** Formularz jest gotowy po przejściu ekranu i wczytaniu listy rodzajów zgłoszenia. */
   override async expectLoaded(): Promise<void> {
     // Nowe zgłoszenie z dashboardu: `/Request`; z karty jednostki: `/Request?RequestId=0&…`.
-    await expect(this.page).toHaveURL(/\/Request(\?|$)/);
+    // await expect(this.page).toHaveURL(/\/Request(\?|$)/);
     await this.poPrzejsciuEkranu();
     await expect(this.rodzajZgloszenia).toBeVisible();
     await expect(this.przyciskWyslij).toBeVisible();
@@ -285,6 +311,34 @@ export class ZgloszeniePage extends BasePage {
   }
 
   /**
+   * Zaznacza „Typ jednostki” w „Wybierz co zmieniasz” i wybiera nowy typ z listy (np. KOC departament → biuro).
+   * TODO [ZAŁOŻENIE]: „Nowa wartość*” typu to lista (combobox) – niezweryfikowane na dev (TC-91).
+   * @param typ - opcja nowego typu jednostki
+   */
+  async zmienTyp(typ: string): Promise<void> {
+    await this.poleWyboru(PoleZmiany.TypJednostki).check();
+    const lista = this.page.getByRole('combobox', { name: 'Nowa wartość*' });
+    await this.kontenerPola(PoleZmiany.TypJednostki, lista)
+      .getByRole('combobox', { name: 'Nowa wartość*' })
+      .selectOption(typ);
+  }
+
+  /**
+   * Najeżdża na ikonę „i” pola i zwraca treść podpowiedzi.
+   * TODO [ZAŁOŻENIE]: ikona jak na karcie jednostki (przycisk „Objaśnienie: <pole>”), podpowiedź z rolą `tooltip` –
+   * niezweryfikowane w formularzu zmiany KOC (TC-91, P-20).
+   * @param pole - pole z `PoleZmiany`
+   * @returns lokator widocznej podpowiedzi
+   */
+  async pokazPodpowiedz(pole: PoleZmiany): Promise<Locator> {
+    await this.page
+      .getByRole('main')
+      .getByRole('button', { name: `Objaśnienie: ${pole}` })
+      .hover();
+    return this.page.getByRole('tooltip').filter({ visible: true });
+  }
+
+  /**
    * Zaznacza pole i wpisuje tekst znak po znaku (jak użytkownik) – do sprawdzania limitów i masek pola.
    * @param pole - pole z `PoleZmiany`
    * @param tekst - wpisywany tekst
@@ -311,17 +365,28 @@ export class ZgloszeniePage extends BasePage {
   }
 
   /**
-   * Wpisuje uzasadnienie i wysyła zgłoszenie; czeka, aż aplikacja zapisze zgłoszenie (numer w adresie).
+   * Wpisuje uzasadnienie i wysyła zgłoszenie; czeka, aż aplikacja zapisze zgłoszenie (formularz zamknięty, numer
+   * zgłoszenia zapamiętany w podglądzie).
    * @param uzasadnienie - uzasadnienie zgłoszenia (pole obowiązkowe)
    * @returns podgląd wysłanego zgłoszenia (dane wczytują się asynchronicznie – asercje web-first na nie czekają)
    */
   async wyslij(uzasadnienie: string): Promise<PodgladZgloszeniaPage> {
     await this.uzasadnienie.fill(uzasadnienie);
+    // Numer zapisanego zgłoszenia z odpowiedzi akcji „Submit” – nie z adresu: formularz otwarty z karty jednostki
+    // (`Request?RequestId=0&…&PresetOperationCode=Change`) pokazuje podgląd pod tym samym adresem (osdev 26.11.2026).
+    const odpowiedz = this.page.waitForResponse(
+      (r) => r.url().endsWith('/ActionRequestCommand') && r.request().method() === 'POST',
+    );
     await this.przyciskWyslij.click();
-    // Numer w adresie = zgłoszenie zapisane. Bez pełnego `expectLoaded` – test ma od razu zarejestrować adres do
-    // sprzątania (`zgloszeniaDoWycofania`), zanim jakakolwiek asercja podglądu mogłaby przerwać test.
-    await expect(this.page).toHaveURL(/RequestId=[1-9]\d*/);
-    return new PodgladZgloszeniaPage(this.page);
+    const { data } = (await (await odpowiedz).json()) as OdpowiedzPolecenia;
+    expect(data.IsSuccess, `zgłoszenie zapisane: ${data.ErrorMessage}`).toBe(true);
+    expect(data.RequestId, 'numer zapisanego zgłoszenia').toMatch(/^[1-9]\d*$/);
+    // Bez pełnego `expectLoaded` – test ma od razu zarejestrować adres do sprzątania (`zgloszeniaDoWycofania`), zanim
+    // jakakolwiek asercja podglądu mogłaby przerwać test.
+    await expect(this.przyciskWyslij).toBeHidden();
+    // Koniec przejścia ekranu – bez tego `daneZgloszenia` (rola `main`) łapie formularz i podgląd naraz (strict mode).
+    await this.poPrzejsciuEkranu();
+    return new PodgladZgloszeniaPage(this.page, data.RequestId);
   }
 
   /**

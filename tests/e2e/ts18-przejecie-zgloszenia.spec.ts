@@ -11,7 +11,7 @@ import { RodzajZgloszenia } from '../../src/pages/zgloszenie.page';
 
 const dane: DaneTs18 = ts18Dane;
 
-// Obsługę prowadzi Administrator; zgłoszenia składa Użytkownik podstawowy w osobnym kontekście (`dashboardRoli`).
+// Obsługę prowadzi Administrator; zgłoszenia składa też Administrator (P-38) w osobnym kontekście (`dashboardRoli`).
 test.use({ rola: Rola.Administrator });
 
 // Testy po kolei: zgłoszenia blokują jednostki, a liczniki kolejki zmieniają się z każdym zgłoszeniem.
@@ -20,13 +20,13 @@ test.describe.configure({ mode: 'default', timeout: 240_000 });
 const ZALOZENIE_DANYCH = {
   type: 'założenie',
   description:
-    'Zgłoszenie składa Użytkownik podstawowy dla pierwszej aktywnej JT bez otwartego zgłoszenia (nazwa długa z datą i godziną). Po teście fixture zwraca przejęte zgłoszenie do poprawy, a zgłaszający je wycofuje.',
+    'Zgłoszenie składa Administrator (P-38, osobny kontekst) dla pierwszej aktywnej JT bez otwartego zgłoszenia (nazwa długa z datą i godziną). Po teście fixture zwraca przejęte zgłoszenie do poprawy, a zgłaszający je wycofuje.',
 };
 
 const JEDNO_KONTO_ADMINISTRATORA =
   'Na dev jest jedno konto „Administrator” (EWI_ADMINISTRATOR w .env) – przypadek wymaga drugiego administratora.';
 
-/** Zgłoszenie złożone w Arrange przez Użytkownika podstawowego. */
+/** Zgłoszenie złożone w Arrange przez Administratora (P-38, osobny kontekst). */
 interface ZlozoneZgloszenie {
   adres: string;
   nazwaDluga: string;
@@ -34,7 +34,7 @@ interface ZlozoneZgloszenie {
 }
 
 /**
- * Użytkownik podstawowy (osobny kontekst) zgłasza zmianę nazwy długiej wolnej JT; adres trafia do sprzątania.
+ * Administrator (P-38, osobny kontekst) zgłasza zmianę nazwy długiej wolnej JT; adres trafia do sprzątania.
  * @param dashboardRoli - fixture otwierający dashboard innej roli
  * @param doZamkniecia - lista zgłoszeń do zamknięcia po teście
  * @param idPrzypadku - identyfikator przypadku do unikalnych wartości
@@ -45,7 +45,7 @@ async function zlozZgloszenieUzytkownika(
   doZamkniecia: string[],
   idPrzypadku: string,
 ): Promise<ZlozoneZgloszenie> {
-  const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+  const uzytkownik = await dashboardRoli(Rola.Administrator);
   const loginZglaszajacego = await uzytkownik.zalogowanyLogin();
   const zgloszenie = zbudujDaneZgloszenia(idPrzypadku);
   const { podglad } = await uzytkownik.zglosZmianeNazwyDlugiejWolnejJednostki(
@@ -189,7 +189,7 @@ test.describe(
         const { adres } = await zlozZgloszenieUzytkownika(dashboardRoli, zgloszeniaDoZamkniecia, 'TC-126');
         const loginAdministratora = await dashboardPage.zalogowanyLogin();
         await (await otworzPodglad(dashboardPage, adres)).przejmij();
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
 
         // Act
         const podglad = await otworzPodglad(uzytkownik, adres);
@@ -281,14 +281,14 @@ test.describe(
           {
             type: 'założenie',
             description:
-              'Pewność, że filtr ma co zwrócić: Użytkownik podstawowy zgłasza w Arrange likwidację wolnej JT. Sprawdzana pierwsza strona wyników (domyślnie 10 wierszy).',
+              'Pewność, że filtr ma co zwrócić: Administrator (osobny kontekst) zgłasza w Arrange likwidację wolnej JT. Sprawdzana pierwsza strona wyników (domyślnie 10 wierszy).',
           },
         ],
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
         const { status, rodzaj } = dane.tc130;
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const rejestr = await uzytkownik.otworzRejestrJednostek();
         const karta = await rejestr.otworzKarteBezOtwartegoZgloszenia(dane.filtryAktywnejJt);
         const formularz = await karta.zglosLikwidacje();

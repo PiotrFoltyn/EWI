@@ -13,7 +13,7 @@ import { PoleZmiany } from '../../src/pages/zgloszenie.page';
 
 const dane: DaneTs23 = ts23Dane;
 
-// Wycofuje zgłaszający (Użytkownik podstawowy, `dashboardRoli`); Administrator przejmuje/zwraca i sprawdza kolejkę.
+// Wycofuje zgłaszający (Administrator – P-38, osobny kontekst `dashboardRoli`); Administrator przejmuje/zwraca i sprawdza kolejkę.
 test.use({ rola: Rola.Administrator });
 
 // Testy po kolei: zgłoszenia blokują jednostki, a licznik „Do przejęcia” zmienia się z każdym zgłoszeniem.
@@ -22,7 +22,7 @@ test.describe.configure({ mode: 'default', timeout: 240_000 });
 const ZALOZENIE_DANYCH = {
   type: 'założenie',
   description:
-    'Zgłoszenie składa Użytkownik podstawowy dla pierwszej aktywnej JT bez otwartego zgłoszenia (wartości z datą i godziną). Wycofane nie wymaga sprzątania; pozostałe zamyka fixture `zgloszeniaDoZamkniecia`.',
+    'Zgłoszenie składa Administrator (P-38, osobny kontekst) dla pierwszej aktywnej JT bez otwartego zgłoszenia (wartości z datą i godziną). Wycofane nie wymaga sprzątania; pozostałe zamyka fixture `zgloszeniaDoZamkniecia`.',
 };
 
 const ZALOZENIE_OKNA = {
@@ -58,7 +58,7 @@ test.describe(
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const loginZglaszajacego = await uzytkownik.zalogowanyLogin();
         const { adres } = await zlozZmiane(
           uzytkownik,
@@ -75,9 +75,7 @@ test.describe(
         await podglad.potwierdzWycofanie(dane.komentarzWycofania);
 
         // Assert
-        expect
-          .soft(trescOkna, 'okno informuje o nieodwracalności')
-          .toContain(dane.wzorzecNieodwracalnosci);
+        expect.soft(trescOkna, 'okno informuje o nieodwracalności').toContain(dane.wzorzecNieodwracalnosci);
         await expect(podglad.status(StatusZgloszenia.Wycofane)).toBeVisible();
         const wpis = podglad
           .wierszeHistorii(dane.zdarzenieWycofaniaZarejestrowanego)
@@ -95,7 +93,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -124,7 +122,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -155,7 +153,7 @@ test.describe(
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -200,7 +198,7 @@ test.describe(
         // Arrange
         await dashboardPage.poWczytaniuKolejek();
         const licznikPrzed = await dashboardPage.licznikKafelka(KafelekZgloszen.DoPrzejecia);
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres, nazwaDluga } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -233,7 +231,7 @@ test.describe(
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres, jednostka } = await zlozLikwidacje(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -269,7 +267,7 @@ test.describe(
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres, mpk } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,

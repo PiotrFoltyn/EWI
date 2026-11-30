@@ -13,7 +13,7 @@ import { escapujRegex } from '../../src/utils/wzorce';
 
 const dane: DaneTs22 = ts22Dane;
 
-// Akceptuje i realizuje Administrator; zgłoszenia składa Użytkownik podstawowy w osobnym kontekście.
+// Akceptuje i realizuje Administrator; zgłoszenia składa też Administrator (P-38) w osobnym kontekście.
 test.use({ rola: Rola.Administrator });
 
 // Testy po kolei: zgłoszenia blokują jednostki, a liczniki kafelków zmieniają się z każdym zgłoszeniem.
@@ -22,7 +22,7 @@ test.describe.configure({ mode: 'default', timeout: 240_000 });
 const ZALOZENIE_DANYCH = {
   type: 'założenie',
   description:
-    'Zgłoszenie składa Użytkownik podstawowy dla pierwszej aktywnej JT bez otwartego zgłoszenia (nazwa długa z datą i godziną). Zaakceptowane, niezrealizowane zgłoszenie fixture `zgloszeniaDoZamkniecia` realizuje po teście (inaczej blokowałoby jednostkę) – jednostka dostaje nazwę z testu.',
+    'Zgłoszenie składa Administrator (P-38, osobny kontekst) dla pierwszej aktywnej JT bez otwartego zgłoszenia (nazwa długa z datą i godziną). Zaakceptowane, niezrealizowane zgłoszenie fixture `zgloszeniaDoZamkniecia` realizuje po teście (inaczej blokowałoby jednostkę) – jednostka dostaje nazwę z testu.',
 };
 
 const ZAPIS_KONCZY_ZGLOSZENIE =
@@ -63,7 +63,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres, nazwaDluga } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -112,7 +112,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -141,7 +141,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -184,7 +184,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres, mpk, nazwaDluga } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -231,7 +231,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres, mpk } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -276,7 +276,7 @@ test.describe(
 
         // Arrange
         // TODO [ZAŁOŻENIE]: jednostka ze zmianą zaplanowaną na dziś (dane przygotowane dzień wcześniej, np. TC-155).
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const rejestr = await uzytkownik.otworzRejestrJednostek();
 
         // Act
@@ -315,14 +315,15 @@ test.describe(
       'TC-158 Zmiana adresu KOC obejmuje jednostkę statystyczną',
       { tag: ['@TC-158', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardPage }) => {
-        test.fixme(true, 'Brak konta „Zgłaszający KOC” na dev – zgłoszenia zmiany KOC zablokowane (jak TS_14).');
-
         // Arrange
-        // TODO [ZAŁOŻENIE]: zgłoszenie zmiany adresu KOC (dashboardRoli – rola „Zgłaszający KOC”), akceptacja i realizacja.
+        // TODO [ZAŁOŻENIE]: zmianę adresu KOC zgłasza Administrator (P-38) w osobnym kontekście, potem akceptacja i realizacja.
         const rejestr = await dashboardPage.otworzRejestrJednostek();
 
         // Act
-        const karta = await rejestr.otworzKarteBezOtwartegoZgloszenia({ typJednostki: 'KOC', status: 'Aktywna' });
+        const karta = await rejestr.otworzKarteBezOtwartegoZgloszenia({
+          typJednostki: 'KOC (departament/biuro)',
+          status: 'Aktywna',
+        });
 
         // Assert
         await expect(karta.pole(EtykietaPola.AdresSiedziby)).not.toBeEmpty();
@@ -356,7 +357,7 @@ test.describe(
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres, jednostka } = await zlozLikwidacje(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -398,7 +399,7 @@ test.describe(
       },
       async ({ dashboardRoli }) => {
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const rejestr = await uzytkownik.otworzRejestrJednostek();
         await rejestr.filtry.ustaw(dane.filtryZlikwidowanejJt);
         const kartaWzorcowa = await rejestr.otworzKarte(0);
@@ -425,7 +426,7 @@ test.describe(
 
         // Arrange
         // TODO [ZAŁOŻENIE]: okno „Zakończyć zgłoszenie?” po zapisie realizacji – po decyzji K-12.
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,
@@ -453,7 +454,7 @@ test.describe(
         );
 
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozZmiane(
           uzytkownik,
           dane.filtryAktywnejJt,

@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW } from '../../src/data/blokady';
 import * as path from 'node:path';
 import { dataIso } from '../../src/components/kalendarz.component';
 import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zgloszenie.builder';
@@ -19,7 +20,7 @@ import { PoleZmiany } from '../../src/pages/zgloszenie.page';
 
 const dane: DaneTs19 = ts19Dane;
 
-// Weryfikację prowadzi Administrator; zgłoszenia składa Użytkownik podstawowy w osobnym kontekście (`dashboardRoli`).
+// Weryfikację prowadzi Administrator; zgłoszenia składa też Administrator (P-38) w osobnym kontekście (`dashboardRoli`).
 test.use({ rola: Rola.Administrator });
 
 // Testy po kolei: zgłoszenie blokuje jednostkę, a równoległe testy wybrałyby tę samą wolną JT (jak TS_18).
@@ -30,14 +31,8 @@ const KATALOG_PLIKOW = path.join(__dirname, '../../src/data/pliki');
 const ZALOZENIE_DANYCH = {
   type: 'założenie',
   description:
-    'Zgłoszenie składa Użytkownik podstawowy dla pierwszej aktywnej JT bez otwartego zgłoszenia (wartości z datą i godziną). Po teście fixture zwraca przejęte zgłoszenie do poprawy, a zgłaszający je wycofuje.',
+    'Zgłoszenie składa Administrator (P-38, osobny kontekst) dla pierwszej aktywnej JT bez otwartego zgłoszenia (wartości z datą i godziną). Po teście fixture zwraca przejęte zgłoszenie do poprawy, a zgłaszający je wycofuje.',
 };
-
-const BRAK_ROLI_PIONU =
-  'Brak konta „Zgłaszający Pion” na dev – Administrator i Użytkownik podstawowy zgłaszają tylko JT.';
-
-const BRAK_ROLI_AKCEPTUJACEGO =
-  'Brak konta „Akceptujący koszty” na dev – nie da się zaakceptować kosztów w Arrange (jak TS_15 / TC-102 – TC-105).';
 
 /** Dane jednostki odczytane z karty przed zgłoszeniem – wartości „Było” na ekranie weryfikacji. */
 interface ObecneDaneJednostki {
@@ -47,7 +42,7 @@ interface ObecneDaneJednostki {
   adresSiedziby: string;
 }
 
-/** Zgłoszenie złożone w Arrange przez Użytkownika podstawowego. */
+/** Zgłoszenie złożone w Arrange przez Administratora (P-38, osobny kontekst). */
 interface ZlozoneZgloszenie {
   adres: string;
   jednostka: ObecneDaneJednostki;
@@ -72,7 +67,7 @@ async function odczytajJednostke(karta: KartaJednostkiPage): Promise<ObecneDaneJ
 }
 
 /**
- * Użytkownik podstawowy (osobny kontekst) zgłasza zmianę nazwy długiej i adresu (ulica, nr budynku) wolnej JT.
+ * Administrator (P-38, osobny kontekst) zgłasza zmianę nazwy długiej i adresu (ulica, nr budynku) wolnej JT.
  * @param dashboardRoli - fixture otwierający dashboard innej roli
  * @param doZamkniecia - lista zgłoszeń do zamknięcia po teście
  * @param idPrzypadku - identyfikator przypadku do unikalnych wartości
@@ -83,7 +78,7 @@ async function zlozZmianeNazwyIAdresu(
   doZamkniecia: string[],
   idPrzypadku: string,
 ): Promise<ZlozoneZgloszenie> {
-  const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+  const uzytkownik = await dashboardRoli(Rola.Administrator);
   const zgloszenie = zbudujDaneZgloszenia(idPrzypadku);
   const rejestr = await uzytkownik.otworzRejestrJednostek();
   const karta = await rejestr.otworzKarteBezOtwartegoZgloszenia(dane.filtryAktywnejJt);
@@ -99,7 +94,7 @@ async function zlozZmianeNazwyIAdresu(
 }
 
 /**
- * Użytkownik podstawowy (osobny kontekst) zgłasza likwidację wolnej JT z załącznikiem PDF.
+ * Administrator (P-38, osobny kontekst) zgłasza likwidację wolnej JT z załącznikiem PDF.
  * @param dashboardRoli - fixture otwierający dashboard innej roli
  * @param doZamkniecia - lista zgłoszeń do zamknięcia po teście
  * @param idPrzypadku - identyfikator przypadku do unikalnych wartości
@@ -110,7 +105,7 @@ async function zlozLikwidacjeZZalacznikiem(
   doZamkniecia: string[],
   idPrzypadku: string,
 ): Promise<ZlozoneZgloszenie> {
-  const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+  const uzytkownik = await dashboardRoli(Rola.Administrator);
   const zgloszenie = zbudujDaneZgloszenia(idPrzypadku);
   const rejestr = await uzytkownik.otworzRejestrJednostek();
   const karta = await rejestr.otworzKarteBezOtwartegoZgloszenia(dane.filtryAktywnejJt);
@@ -270,10 +265,8 @@ test.describe(
         tag: ['@TC-134', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, '@KO-15.5'],
       },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, BRAK_ROLI_PIONU);
-
         // Arrange
-        // TODO [ZAŁOŻENIE]: zgłoszenie likwidacji Pionu kontem „Zgłaszający Pion” (dashboardRoli) – po założeniu konta.
+        // TODO [ZAŁOŻENIE]: likwidację Pionu zgłasza Administrator (P-38) – po poprawce defektu.
         const { filtryAktywnegoPionu, jo2 } = dane.tc134;
         const rejestr = await dashboardPage.otworzRejestrJednostek();
         const karta = await rejestr.otworzKarteBezOtwartegoZgloszenia(filtryAktywnegoPionu);
@@ -303,10 +296,10 @@ test.describe(
         },
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(true, BRAK_ROLI_AKCEPTUJACEGO);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
 
         // Arrange
-        // TODO [ZAŁOŻENIE]: zmiana przeznaczenia MPK (ewidencja kosztów „Tak”) i akceptacja kontem „Akceptujący koszty”.
+        // TODO [ZAŁOŻENIE]: zmiana przeznaczenia MPK (ewidencja kosztów „Tak”) i akceptacja kosztów przez Administratora (P-38) – po poprawce defektu.
         const { komunikat, statusAkceptacji } = dane.tc135;
         const { adres } = await zlozZmianeNazwyIAdresu(dashboardRoli, zgloszeniaDoZamkniecia, 'TC-135');
         await przejmij(dashboardPage, adres);

@@ -12,7 +12,7 @@
   "adresFormularzaOddzialu": "Request?RequestId=0&UnitTypeCode=ODD&PresetOperationCode=Create",
   "nowaJednostka": {
     "obszar": "Obszar Operacji",
-    "pion": "Brak",
+    "pion": "Poza pionem",
     "przedrostek": "ul.",
     "ulica": "Testowa",
     "kodPocztowy": "00-805",

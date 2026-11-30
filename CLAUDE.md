@@ -17,6 +17,7 @@ Stos: `@playwright/test` + TypeScript (strict, CommonJS), ESLint, Prettier.
 - Aplikacja dev: `https://sourceful-dev.outsystemscloud.com/EWI/` (adres w `EWI_BASE_URL`).
 - Loginy i hasła ról są w `.env` (`EWI_<ROLA>_LOGIN` / `_HASLO`). **Nie czytaj, nie edytuj i nie wypisuj `.env`.** Wzór: `.env.example`.
 - Logowanie wykonuje fixture `sesjaRoli` (`src/fixtures/index.ts`) – nigdy nie loguj się w teście.
+- **Domyślnie konto Administratora**: scenariusz / przypadek, który nie sprawdza uprawnień roli, zawsze używa Administratora (P-38). Inne role tylko w przypadkach sprawdzających uprawnienia (przez `dashboardRoli`).
 - Arkusz scenariuszy: ścieżka w `EWI_SCENARIUSZE_PLIK` (domyślnie `Scenariusze_Zbiorczy_EWI_*.xlsx` w folderze PKO/EWI/Scenariusze).
 
 ## Struktura

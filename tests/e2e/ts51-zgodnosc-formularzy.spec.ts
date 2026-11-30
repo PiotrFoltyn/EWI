@@ -1,7 +1,6 @@
 import * as path from 'node:path';
 import { OdpowiedzJednostekWewnetrznych } from '../../src/components/jednostki-wewnetrzne.component';
-import { znajdzKonto } from '../../src/config/konta';
-import { BRAK_KONTA_KOC } from '../../src/data/blokady';
+import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION } from '../../src/data/blokady';
 import { zbudujDaneUtworzenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts51Dane from '../../src/data/json/ts51-zgodnosc-formularzy.json';
 import { Rola } from '../../src/data/rola';
@@ -14,16 +13,20 @@ import { escapujRegex } from '../../src/utils/wzorce';
 
 const dane: DaneTs51 = ts51Dane;
 
-test.use({ rola: Rola.UzytkownikPodstawowy });
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
+test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ timeout: 180_000 });
 
 const KATALOG_PLIKOW = path.join(__dirname, '../../src/data/pliki');
 
+const DEFEKT_DATY_UTWORZENIA_W_ZMIANIE =
+  'Defekt: formularz zmiany nie pozwala zmienić „Data utworzenia” (plik pól – pozwala), dev 25.11.2026. Po poprawce usuń fixme.';
+
 const ZALOZENIE_PROCESU = {
   type: 'założenie',
   description:
-    'P-70 (20.11): zgłoszenie zaczyna „+ Nowe zgłoszenie” i wybór rodzaju. Dev 23.11.2026: opcje „Utworzenie” / „Zmiana” / „Likwidacja” (w przypadkach „Dodanie”), typ JT podstawiony z formularza; KOC / SJO / Pion – kafelki „Nowe zgłoszenie – <typ>” ([ZAŁOŻENIE], brak konta roli).',
+    'P-70 (20.11): zgłoszenie zaczyna „+ Nowe zgłoszenie” i wybór rodzaju. Dev 23.11.2026: opcje „Utworzenie” / „Zmiana” / „Likwidacja” (w przypadkach „Dodanie”), typ JT podstawiony z formularza; KOC / SJO / Pion – kafelki „Nowe zgłoszenie – <typ>” ([ZAŁOŻENIE]; Administrator ich nie ma – defekt P-38).',
 };
 
 test.describe(
@@ -35,7 +38,21 @@ test.describe(
   () => {
     test(
       'TC-361 Pola formularza dodania JT',
-      { tag: ['@TC-361', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
+      {
+        tag: ['@TC-361', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
+        annotation: [
+          {
+            type: 'do analizy',
+            description:
+              'Dev 25.11.2026: „Pion” bez „*” (wcześniej „Pion*”), domyślnie „Poza pionem” – zawsze ma wartość; do potwierdzenia, czy to zamierzone (plik pól – wymagane). Test przyjmuje stan z dev.',
+          },
+          {
+            type: 'założenie',
+            description:
+              '„Data utworzenia” pominięta – pole zablokowane (zawsze dziś, bez „*”) to defekt P-39 sprawdzany w TS_28 / TC-359, TC-360.',
+          },
+        ],
+      },
       async ({ dashboardPage }) => {
         // Arrange
         // Formularz otwierany w Act.
@@ -44,12 +61,20 @@ test.describe(
         const formularz = await dashboardPage.otworzFormularzUtworzeniaJt();
 
         // Assert
+        // „*” wymagalności generuje CSS – jest w nazwie dostępności pola, nie w tekście etykiety (dev 25.11.2026).
         const main = formularz.page.getByRole('main');
-        for (const etykieta of [...dane.polaDodaniaJtWymagane, ...dane.polaDodaniaJtNiewymagane]) {
-          await expect(main.getByText(etykieta, { exact: true }).first(), `pole „${etykieta}”`).toBeVisible();
+        const pole = (nazwa: string) =>
+          main
+            .getByRole('textbox', { name: nazwa, exact: true })
+            .or(main.getByRole('combobox', { name: nazwa, exact: true }))
+            .or(main.getByText(nazwa, { exact: true }))
+            .first();
+        for (const nazwa of [...dane.polaDodaniaJtWymagane, ...dane.polaDodaniaJtNiewymagane]) {
+          await expect(pole(nazwa), `pole „${nazwa}”`).toBeVisible();
         }
-        for (const etykieta of dane.polaDodaniaJtNiewymagane) {
-          await expect(main.getByText(`${etykieta}*`, { exact: true }), `„${etykieta}” bez „*”`).toHaveCount(0);
+        for (const nazwa of dane.polaDodaniaJtNiewymagane) {
+          await expect(main.getByRole('textbox', { name: `${nazwa}*` }), `„${nazwa}” bez „*”`).toHaveCount(0);
+          await expect(main.getByRole('combobox', { name: `${nazwa}*` }), `„${nazwa}” bez „*”`).toHaveCount(0);
         }
         await expect(formularz.typJednostki.getByRole('option', { name: dane.typJt, selected: true })).toHaveCount(1);
         await expect(formularz.region).toHaveValue(dane.regionJt);
@@ -60,10 +85,10 @@ test.describe(
       'TC-362 Pola formularza dodania KOC',
       { tag: ['@TC-362', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardRoli }) => {
-        test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
         // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+        const zglaszajacy = await dashboardRoli(Rola.Administrator);
         const formularz = await zglaszajacy.otworzFormularzUtworzeniaTypu(dane.typKoc.kafelek);
 
         // Act
@@ -118,10 +143,10 @@ test.describe(
           },
         },
         async ({ dashboardRoli }) => {
-          test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
+          test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
           // Arrange
-          const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+          const zglaszajacy = await dashboardRoli(Rola.Administrator);
 
           // Act
           const formularz = await zglaszajacy.otworzFormularzUtworzeniaTypu(typ.kafelek);
@@ -144,16 +169,18 @@ test.describe(
           {
             type: 'założenie',
             description:
-              'Brak konta „Zgłaszający KOC/SJO/Pion” – lista pól sprawdzana na formularzu zmiany JT (ten sam formularz, plik pól ma wspólną kolumnę „Zmiana danych jednostki”). Formularz z karty („Zgłoś zmianę”, P-70 pkt 3), bez wysyłki.',
+              'Administrator (P-38) nie zgłasza zmiany KOC/SJO/Pion (defekt) – lista pól sprawdzana na formularzu zmiany JT (ten sam formularz, plik pól ma wspólną kolumnę „Zmiana danych jednostki”). Formularz z karty („Zgłoś zmianę”, P-70 pkt 3), bez wysyłki.',
           },
           {
-            type: 'do analizy',
+            type: 'defekt',
             description:
-              'Dev 23.11.2026: „Wybierz co zmieniasz” nie zawiera „Data utworzenia” (plik pól – zawiera). Asercja miękka (`expect.soft`).',
+              'Dev 23.11 i 25.11.2026: „Wybierz co zmieniasz” nie zawiera „Data utworzenia” – plik pól (kolumna „Zmiana danych jednostki”) i TC-365 ją wymieniają. Test pominięty (fixme) do czasu poprawki.',
           },
         ],
       },
       async ({ dashboardPage }) => {
+        test.fixme(true, DEFEKT_DATY_UTWORZENIA_W_ZMIANIE);
+
         // Arrange
         const karta = await (
           await dashboardPage.otworzRejestrJednostek()
@@ -167,9 +194,10 @@ test.describe(
         for (const pole of dane.polaZmiany) {
           await expect(main.getByText(pole, { exact: true }).first(), `pole „${pole}”`).toBeVisible();
         }
-        await expect
-          .soft(main.getByText(dane.poleZmianyDataUtworzenia, { exact: true }), 'pole „Data utworzenia” do zmiany')
-          .not.toHaveCount(0);
+        await expect(
+          main.getByText(dane.poleZmianyDataUtworzenia, { exact: true }),
+          'pole „Data utworzenia” do zmiany',
+        ).not.toHaveCount(0);
         await formularz.zaznacz(PoleZmiany.NazwaDluga);
         await expect(formularz.obecnaWartosc(PoleZmiany.NazwaDluga)).toBeVisible();
         await expect(formularz.nowaWartosc(PoleZmiany.NazwaDluga)).toBeEditable();
@@ -287,11 +315,11 @@ test.describe(
       'TC-370 Nazwa długa 41 znaków przy dodaniu KOC',
       { tag: ['@TC-370', TAGI.priorytet.sredni, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, '@BR-PAR-04'] },
       async ({ dashboardRoli }) => {
-        test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
         // Arrange
         expect(dane.nazwaDluga41Znakow).toHaveLength(dane.limitNazwyDlugiej + 1);
-        const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+        const zglaszajacy = await dashboardRoli(Rola.Administrator);
         const formularz = await zglaszajacy.otworzFormularzUtworzeniaTypu(dane.typKoc.kafelek);
 
         // Act
@@ -316,7 +344,7 @@ test.describe(
         annotation: {
           type: 'założenie',
           description:
-            'Brak konta „Zgłaszający KOC/SJO/Pion” – sprawdzane kontem Użytkownika podstawowego (ten sam formularz „Nowe zgłoszenie”). „Zmiana obowiązuje od” / „Data likwidacji” – pole kalendarza formularza.',
+            'Sprawdzane kontem Administratora (P-38; ten sam formularz „Nowe zgłoszenie”). „Zmiana obowiązuje od” / „Data likwidacji” – pole kalendarza formularza.',
         },
       },
       async ({ dashboardPage }) => {

@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { dataIso } from '../../src/components/kalendarz.component';
-import { znajdzKonto } from '../../src/config/konta';
 import {
   type DaneZgloszeniaUtworzenia,
   dataZaDni,
@@ -19,7 +18,8 @@ import type { ZgloszeniePage } from '../../src/pages/zgloszenie.page';
 
 const dane: DaneTs28 = ts28Dane;
 
-test.use({ rola: Rola.UzytkownikPodstawowy });
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
+test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ timeout: 180_000 });
 
@@ -32,10 +32,13 @@ const ZALOZENIE_DANYCH = {
 };
 
 const DATA_UTWORZENIA_ZABLOKOWANA = {
-  type: 'do analizy',
+  type: 'defekt',
   description:
-    'Dev 23.11.2026: pole „Data utworzenia” zablokowane (ukryte w dostępności, kalendarz się nie otwiera – zawsze dziś), sprzeczne z P-39 (data nie tylko bieżąca). Test czerwony do czasu poprawki.',
+    'Dev 23.11 i 25.11.2026: pole „Data utworzenia” zablokowane (`disabled`, wartość = dziś), a P-39 (rozstrzygnięte) – data nie tylko bieżąca. Test pominięty (fixme) do czasu poprawki.',
 };
+
+const DEFEKT_DATY_UTWORZENIA =
+  'Defekt (P-39): „Data utworzenia” zablokowana – zawsze dziś (dev 25.11.2026). Po poprawce usuń fixme.';
 
 /**
  * Kompletne dane nowej JT dla przypadku (stałe z .json + unikalne nazwy i nr budynku z buildera).
@@ -210,6 +213,8 @@ test.describe(
           ...jednostka,
           nazwaPelna: undefined,
           obszar: undefined,
+          // „Pion” jest zablokowany do wyboru obszaru (dev 25.11.2026).
+          pion: undefined,
           ulica: undefined,
           kodPocztowy: undefined,
         });
@@ -258,7 +263,7 @@ test.describe(
           {
             type: 'założenie',
             description:
-              'Dev 23.11.2026: opcja „Brak” (wielką literą) jest domyślna; podgląd pokazuje ją w ścieżce struktury jako „Pion: —”.',
+              'Dev 25.11.2026: opcja „Poza pionem” (wcześniej „Brak”) jest domyślna; podgląd pokazuje ją w ścieżce struktury jako „Obszar: <obszar> › Poza pionem › <nazwa>” (23.11: „Pion: —”).',
           },
         ],
       },
@@ -274,7 +279,7 @@ test.describe(
         // Assert
         await expect(podglad.status(StatusZgloszenia.Zarejestrowane)).toBeVisible();
         await expect(podglad.daneZgloszenia).toContainText(
-          `Obszar: ${dane.nowaJednostka.obszar ?? ''} › Pion: ${dane.prezentacjaPionuBrak}`,
+          `Obszar: ${dane.nowaJednostka.obszar ?? ''} › ${dane.prezentacjaPionuBrak} › `,
         );
       },
     );
@@ -309,11 +314,6 @@ test.describe(
         annotation: ZALOZENIE_DANYCH,
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
-        test.fixme(
-          !znajdzKonto(Rola.AkceptujacyKoszty),
-          'Brak konta „Akceptujący koszty” na dev – uzupełnij EWI_AKCEPTUJACY_KOSZTY_* w .env.',
-        );
-
         // Arrange
         const { formularz, uzasadnienie, uzasadnienieKosztow } = await wypelnionyFormularz(dashboardPage, 'TC-210');
         await formularz.ustawEwidencjeKosztow(true, uzasadnienieKosztow);
@@ -321,7 +321,7 @@ test.describe(
         await expect(formularz.zalacznik(dane.plikZalacznika)).toBeVisible();
         const podglad = await formularz.wyslij(uzasadnienie);
         zgloszeniaDoWycofania.push(podglad.adres());
-        const akceptujacy = await dashboardRoli(Rola.AkceptujacyKoszty);
+        const akceptujacy = await dashboardRoli(Rola.Administrator); // P-38: akceptujący = Administrator
 
         // Act
         const widokAkceptujacego = await akceptujacy.otworzZgloszenie(podglad.adres());
@@ -346,14 +346,13 @@ test.describe(
           annotation: [ZALOZENIE_DANYCH, DATA_UTWORZENIA_ZABLOKOWANA],
         },
         async ({ dashboardPage, zgloszeniaDoWycofania }) => {
+          test.fixme(true, DEFEKT_DATY_UTWORZENIA);
+
           // Arrange
           const { formularz, uzasadnienie } = await wypelnionyFormularz(dashboardPage, id);
           const dataUtworzenia = dataZaDni(dni);
-          // Szybka, czytelna porażka zamiast czekania na kalendarz, który się nie otwiera (dev 23.11.2026).
-          await expect(formularz.dataUtworzenia.pole, 'pole „Data utworzenia” dostępne (P-39)').not.toHaveAttribute(
-            'aria-hidden',
-            'true',
-          );
+          // Szybka, czytelna porażka zamiast czekania na kalendarz, który się nie otwiera (dev 25.11.2026: pole `disabled`).
+          await expect(formularz.dataUtworzenia.pole, 'pole „Data utworzenia” dostępne (P-39)').toBeEnabled();
           await formularz.dataUtworzenia.ustaw(dataUtworzenia);
 
           // Act

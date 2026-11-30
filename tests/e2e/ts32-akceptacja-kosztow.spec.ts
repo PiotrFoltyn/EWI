@@ -1,5 +1,11 @@
 import { znajdzKonto } from '../../src/config/konta';
-import { BRAK_KONTA_AKCEPTUJACEGO, BRAK_KONTA_KOC, JEDNO_KONTO_AKCEPTUJACEGO } from '../../src/data/blokady';
+import {
+  BRAK_FILTRA_JT_KOSZTOWEJ,
+  BRAK_KONTA_AKCEPTUJACEGO,
+  BRAK_KONTA_KOC,
+  DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW,
+  JEDNO_KONTO_AKCEPTUJACEGO,
+} from '../../src/data/blokady';
 import * as ts32Dane from '../../src/data/json/ts32-akceptacja-kosztow.json';
 import { Rola } from '../../src/data/rola';
 import { TAGI } from '../../src/data/tagi';
@@ -11,7 +17,8 @@ import { StatusZgloszenia } from '../../src/pages/podglad-zgloszenia.page';
 
 const dane: DaneTs32 = ts32Dane;
 
-// Rola pliku: Administrator (kolejka); zgłaszający i akceptujący – `dashboardRoli`.
+// Rola pliku: Administrator (kolejka). Zgłaszający i akceptujący – też Administrator (P-38), osobne konteksty
+// `dashboardRoli(Rola.Administrator)`. TC-229 (drugi akceptujący) i TC-232 (widoczność dla roli) sprawdzają uprawnienia.
 test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ mode: 'default', timeout: 240_000 });
@@ -19,7 +26,7 @@ test.describe.configure({ mode: 'default', timeout: 240_000 });
 const ZALOZENIE_AKCEPTUJACEGO = {
   type: 'założenie',
   description:
-    'Ekran i akcje akceptującego koszty z [FIG] („Zgłoszenia otwarte”, „Pobierz do obsługi”, „Akceptuj koszty”, „Odrzuć”, okno „Zaakceptować koszty?”) – niezweryfikowane na dev (brak konta roli). Zgłoszenie: utworzenie JT kosztowej przez Użytkownika podstawowego.',
+    'Ekran i akcje akceptującego koszty z [FIG] („Zgłoszenia otwarte”, „Pobierz do obsługi”, „Akceptuj koszty”, „Odrzuć”, okno „Zaakceptować koszty?”) – niezweryfikowane na dev. P-38: zgłasza i akceptuje Administrator; dev 25.11.2026 – Administrator nie ma decyzji kosztowej (defekt, fixme).',
 };
 
 /** Zgłoszenie utworzenia JT kosztowej czekające na akceptację kosztów. */
@@ -29,7 +36,8 @@ interface ZgloszenieWAkceptacji extends ZlozoneUtworzenie {
 }
 
 /**
- * Użytkownik podstawowy składa utworzenie JT kosztowej (status „Akceptacja kosztów”); otwiera dashboard akceptującego.
+ * Administrator (jako zgłaszający) składa utworzenie JT kosztowej (status „Akceptacja kosztów”); otwiera dashboard
+ * akceptującego (Administrator, osobny kontekst – P-38).
  * @param dashboardRoli - fixture otwierający dashboard innej roli
  * @param doSprzatania - lista zgłoszeń do sprzątania
  * @param idPrzypadku - identyfikator przypadku
@@ -40,9 +48,9 @@ async function zgloszenieWAkceptacji(
   doSprzatania: string[],
   idPrzypadku: string,
 ): Promise<ZgloszenieWAkceptacji> {
-  const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+  const uzytkownik = await dashboardRoli(Rola.Administrator);
   const zlozone = await zlozUtworzenieJt(uzytkownik, dane.nowaJednostka, doSprzatania, idPrzypadku, true);
-  const akceptujacy = await dashboardRoli(Rola.AkceptujacyKoszty);
+  const akceptujacy = await dashboardRoli(Rola.Administrator);
   return { ...zlozone, uzytkownik, akceptujacy };
 }
 
@@ -57,7 +65,7 @@ test.describe(
         annotation: ZALOZENIE_AKCEPTUJACEGO,
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(!znajdzKonto(Rola.AkceptujacyKoszty), BRAK_KONTA_AKCEPTUJACEGO);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
 
         // Arrange
         const { adres, nazwaPelna, uzasadnienieKosztow, akceptujacy } = await zgloszenieWAkceptacji(
@@ -99,7 +107,7 @@ test.describe(
         ],
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(!znajdzKonto(Rola.AkceptujacyKoszty), BRAK_KONTA_AKCEPTUJACEGO);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
 
         // Arrange
         const { adres, nazwaPelna, akceptujacy } = await zgloszenieWAkceptacji(
@@ -138,7 +146,7 @@ test.describe(
         annotation: ZALOZENIE_AKCEPTUJACEGO,
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(!znajdzKonto(Rola.AkceptujacyKoszty), BRAK_KONTA_AKCEPTUJACEGO);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
 
         // Arrange
         const { adres, nazwaPelna, uzytkownik, akceptujacy } = await zgloszenieWAkceptacji(
@@ -193,7 +201,7 @@ test.describe(
         annotation: ZALOZENIE_AKCEPTUJACEGO,
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(!znajdzKonto(Rola.AkceptujacyKoszty), BRAK_KONTA_AKCEPTUJACEGO);
+        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
 
         // Arrange
         const { adres, akceptujacy } = await zgloszenieWAkceptacji(dashboardRoli, zgloszeniaDoZamkniecia, 'TC-230');
@@ -216,15 +224,24 @@ test.describe(
       'TC-231 Likwidacja JT kosztowej bez akceptacji kosztów',
       {
         tag: ['@TC-231', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
-        annotation: {
-          type: 'założenie',
-          description:
-            'JT kosztowa = pierwsza aktywna JT z rodzajem MPK „W” bez otwartego zgłoszenia (filtr Rejestru). Brak na dashboardzie akceptującego niesprawdzany (brak konta roli) – sprawdzane pominięcie statusu „Akceptacja kosztów” w historii.',
-        },
+        annotation: [
+          {
+            type: 'założenie',
+            description:
+              'JT kosztowa = pierwsza aktywna JT z rodzajem MPK „W” bez otwartego zgłoszenia (filtr Rejestru). Brak na dashboardzie akceptującego niesprawdzany (Administrator nie ma decyzji kosztowej) – sprawdzane pominięcie statusu „Akceptacja kosztów” w historii.',
+          },
+          {
+            type: 'blokada',
+            description:
+              'Dev 25.11.2026: filtr Rejestru „Rodzaj MPK” nie ma kodu „W” – opcje to nazwy słownika (np. „bankomaty wewnętrzne”, „CAK - j. wirtualna”). Potrzebny inny sposób doboru JT kosztowej (np. stałe MPK znanej JT z ewidencją kosztów). Test pominięty (fixme).',
+          },
+        ],
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
+        test.fixme(true, BRAK_FILTRA_JT_KOSZTOWEJ);
+
         // Arrange
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
 
         // Act
         const { adres } = await zlozLikwidacje(

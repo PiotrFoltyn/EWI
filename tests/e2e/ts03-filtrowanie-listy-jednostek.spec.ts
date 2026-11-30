@@ -10,7 +10,7 @@ import { wzorzecLacznejLiczbyWynikow, zawieraBezWielkosciLiter } from '../../src
 const dane: DaneTs03 = ts03Dane;
 
 // Rola jest opcją workera (logowanie raz na worker), dlatego ustawiana na poziomie pliku – jeden plik = jeden scenariusz.
-// TODO [ZAŁOŻENIE]: zmienić na Rola.UzytkownikPodstawowy po założeniu konta na środowisku.
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
 test.use({ rola: Rola.Administrator });
 
 const ZALOZENIE_LICZBY_WYNIKOW = {

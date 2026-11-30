@@ -102,12 +102,24 @@ export class PodgladZgloszeniaPage extends BasePage {
   /** Akcje akceptującego koszty ([FIG] – niezweryfikowane na dev, brak konta roli). */
   readonly przyciskPobierzDoObslugi: Locator;
   readonly przyciskAkceptujKoszty: Locator;
+  /**
+   * Okno „Odrzucić koszty?” akceptującego (pole „Komentarz dla zgłaszającego”, przycisk „Odrzuć zgłoszenie”) –
+   * wg [FIG], niezweryfikowane na dev (brak konta roli).
+   */
+  readonly oknoOdrzuceniaKosztow: Locator;
+  /** Pole „Komentarz dla zgłaszającego” w oknie odrzucenia kosztów (jedyne pole tekstowe okna). */
+  readonly komentarzOdrzuceniaKosztow: Locator;
+  /** Numer zgłoszenia (RequestId), gdy nie ma go w adresie strony – podstawa `adres()` i `numer()`. */
+  private readonly numerZgloszenia?: string;
 
   /**
    * @param page - strona z podglądem zgłoszenia
+   * @param numerZgloszenia - numer zgłoszenia (RequestId) z odpowiedzi serwera po wysłaniu; potrzebny, gdy podgląd
+   *   wyświetla się pod adresem formularza (`Request?RequestId=0&…`)
    */
-  constructor(page: Page) {
+  constructor(page: Page, numerZgloszenia?: string) {
     super(page);
+    this.numerZgloszenia = numerZgloszenia;
     const main = page.getByRole('main');
     this.daneZgloszenia = main;
     this.naglowekDanych = main.getByText('Dane zgłoszenia', { exact: true });
@@ -151,6 +163,8 @@ export class PodgladZgloszeniaPage extends BasePage {
     this.przyciskZakoncz = main.getByRole('button', { name: 'Zakończ', exact: true });
     this.przyciskPobierzDoObslugi = main.getByRole('button', { name: 'Pobierz do obsługi' });
     this.przyciskAkceptujKoszty = main.getByRole('button', { name: 'Akceptuj koszty' });
+    this.oknoOdrzuceniaKosztow = page.getByRole('dialog').filter({ hasText: 'Odrzucić koszty?' });
+    this.komentarzOdrzuceniaKosztow = this.oknoOdrzuceniaKosztow.getByRole('textbox');
   }
 
   /**
@@ -209,11 +223,26 @@ export class PodgladZgloszeniaPage extends BasePage {
    * @param komentarz - komentarz akceptującego
    */
   async odrzucKoszty(komentarz: string): Promise<void> {
-    await this.przyciskOdrzuc.click();
-    const okno = this.page.getByRole('dialog').filter({ visible: true });
-    await okno.getByRole('textbox').fill(komentarz);
-    await okno.getByRole('button', { name: /^Odrzuć/ }).click();
+    await this.otworzOdrzucenieKosztow();
+    await this.sprobujOdrzucicKoszty(komentarz);
+    await expect(this.oknoOdrzuceniaKosztow).toBeHidden();
     await expect(this.status(StatusZgloszenia.Odrzucone)).toBeVisible();
+  }
+
+  /** Akceptujący koszty klika „Odrzuć” i czeka na okno „Odrzucić koszty?”. */
+  async otworzOdrzucenieKosztow(): Promise<void> {
+    await this.przyciskOdrzuc.click();
+    await expect(this.oknoOdrzuceniaKosztow).toBeVisible();
+  }
+
+  /**
+   * W otwartym oknie „Odrzucić koszty?” wpisuje komentarz (pusty = pole puste) i klika „Odrzuć zgłoszenie”.
+   * Nie czeka na wynik – do testów walidacji; odrzucenie z oczekiwaniem na status: `odrzucKoszty`.
+   * @param komentarz - komentarz dla zgłaszającego
+   */
+  async sprobujOdrzucicKoszty(komentarz: string): Promise<void> {
+    await this.komentarzOdrzuceniaKosztow.fill(komentarz);
+    await this.oknoOdrzuceniaKosztow.getByRole('button', { name: 'Odrzuć zgłoszenie', exact: true }).click();
   }
 
   /**
@@ -476,9 +505,16 @@ export class PodgladZgloszeniaPage extends BasePage {
     return podglad;
   }
 
-  /** Adres podglądu – do późniejszego otwarcia zgłoszenia (np. wycofania po teście). */
+  /**
+   * Adres podglądu (`Request?RequestId=<n>`) – do późniejszego otwarcia zgłoszenia (np. wycofania po teście).
+   * Z numerem z odpowiedzi serwera budowany z niego, bo podgląd po wysłaniu formularza otwartego z karty jednostki
+   * zostaje pod adresem `Request?RequestId=0&…&PresetOperationCode=Change` (osdev 26.11.2026).
+   */
   adres(): string {
-    return this.page.url();
+    if (this.numerZgloszenia === undefined) {
+      return this.page.url();
+    }
+    return new URL(`Request?RequestId=${this.numerZgloszenia}`, this.page.url()).toString();
   }
 
   /**

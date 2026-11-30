@@ -10,5 +10,36 @@
   "komunikatWyslania": "Zgłoszenie zostało wysłane.",
   "typJednostkiJt": "Jednostka techniczna",
   "komunikatBrakuUzasadnienia": "Podaj uzasadnienie zgłoszenia.",
-  "poleZmianyNazwyKrotkiej": "Nazwa skrócona"
+  "poleZmianyNazwyKrotkiej": "Nazwa skrócona",
+  "dniDoZmiany": 1,
+  "rodzajeZgloszenia": ["Utworzenie", "Zmiana", "Likwidacja"],
+  "poleWPodgladzieNazwyDlugiej": "Nazwa",
+  "jednostki": {
+    "koc": {
+      "filtry": { "typJednostki": "KOC (departament/biuro)", "status": "Aktywna" },
+      "typWPodgladzie": "KOC"
+    },
+    "sjo": {
+      "filtry": { "typJednostki": "SJO", "status": "Aktywna" },
+      "typWPodgladzie": "SJO"
+    },
+    "pion": {
+      "filtry": { "typJednostki": "Pion", "status": "Aktywna" },
+      "typWPodgladzie": "Pion"
+    }
+  },
+  "tc91": {
+    "nowyTyp": "Biuro",
+    "fragmentPodpowiedzi": "biuro"
+  },
+  "tc94": {
+    "filtry": { "typJednostki": "SJO", "status": "Aktywna", "region": "Z – jednostka specjalistyczna" }
+  },
+  "tc96": {
+    "filtry": { "typJednostki": "KOC (departament/biuro)", "status": "Aktywna", "region": "Y – jednostka centrali" }
+  },
+  "tc399": {
+    "filtryOddzialu": { "typJednostki": "Oddział", "status": "Aktywna" },
+    "filtryKoc": { "typJednostki": "KOC (departament/biuro)", "status": "Aktywna" }
+  }
 }

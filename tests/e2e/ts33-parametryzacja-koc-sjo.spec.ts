@@ -1,5 +1,4 @@
-import { znajdzKonto } from '../../src/config/konta';
-import { BRAK_KONTA_KOC, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
+import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
 import { type NumeryTestowe, zbudujNumeryTestowe } from '../../src/data/builders/zgloszenie.builder';
 import * as ts33Dane from '../../src/data/json/ts33-parametryzacja-koc-sjo.json';
 import { Rola } from '../../src/data/rola';
@@ -19,7 +18,7 @@ import { PodgladZgloszeniaPage, StatusZgloszenia } from '../../src/pages/podglad
 
 const dane: DaneTs33 = ts33Dane;
 
-// Rola pliku: Administrator (parametryzacja); zgłoszenia KOC / SJO składa „Zgłaszający KOC/SJO/Pion” (`dashboardRoli`).
+// Administrator (P-38): parametryzuje i zgłasza KOC / SJO (osobny kontekst `dashboardRoli`) – zgłoszenia KOC/SJO zablokowane defektem.
 test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ mode: 'default', timeout: 300_000 });
@@ -40,7 +39,7 @@ interface UtworzenieWParametryzacji {
 }
 
 /**
- * Zgłaszający KOC/SJO/Pion składa utworzenie (KOC / SJO bez jednostek wewnętrznych), Administrator przejmuje,
+ * Administrator (jako zgłaszający, P-38) składa utworzenie (KOC / SJO bez jednostek wewnętrznych), Administrator przejmuje,
  * akceptuje i otwiera parametryzację.
  * @param administrator - dashboard Administratora
  * @param dashboardRoli - fixture otwierający dashboard innej roli
@@ -56,7 +55,7 @@ async function utworzenieWParametryzacji(
   idPrzypadku: string,
   typ: string,
 ): Promise<UtworzenieWParametryzacji> {
-  const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+  const zglaszajacy = await dashboardRoli(Rola.Administrator);
   const { adres, nazwaPelna } = await zlozUtworzenieTypu(
     zglaszajacy,
     typ,
@@ -113,14 +112,14 @@ test.describe(
     annotation: ZALOZENIE_PARAMETRYZACJI,
   },
   () => {
-    test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
+    test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
     test(
       'TC-233 Podpowiedź stałych elementów MPK dla KOC z literą Y',
       { tag: ['@TC-233', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
         // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+        const zglaszajacy = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozUtworzenieTypu(
           zglaszajacy,
           dane.typKoc,
@@ -204,7 +203,7 @@ test.describe(
           zgloszeniaDoWycofania,
           'TC-235',
         );
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const rejestr = await uzytkownik.otworzRejestrJednostek();
         const kartaGlowna = await rejestr.otworzKarteJednostki(mpkGlowny);
         const adresGlownej = (await kartaGlowna.pole(EtykietaPola.AdresSiedziby).innerText()).trim();
@@ -236,7 +235,7 @@ test.describe(
           zgloszeniaDoWycofania,
           'TC-236',
         );
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const rejestr = await uzytkownik.otworzRejestrJednostek();
 
         // Act
@@ -284,7 +283,7 @@ test.describe(
       { tag: ['@TC-238', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
         // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+        const zglaszajacy = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozUtworzenieZJednostkamiWewnetrznymi(
           zglaszajacy,
           dane.typKoc,
@@ -312,7 +311,7 @@ test.describe(
       { tag: ['@TC-239', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
         // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+        const zglaszajacy = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozUtworzenieTypu(
           zglaszajacy,
           dane.typSjo,
@@ -467,7 +466,7 @@ test.describe(
           zgloszeniaDoWycofania,
           'TC-243',
         );
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const rejestr = await uzytkownik.otworzRejestrJednostek();
 
         // Act

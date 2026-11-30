@@ -99,9 +99,12 @@ export class ParametryzacjaPage extends BasePage {
   sekcja(rekord: RekordParametryzacji): Locator {
     const main = this.page.getByRole('main');
     const jo1 = this.page.getByText(PoleParametryzacji.Jo1, { exact: true });
+    // Lokator w `has`/`hasNot` jest szukany wewnątrz kontenera – bez `main` (wcześniej `naglowekStatystycznej`
+    // z `main` nigdy nie pasował: sekcja statystyczna nie była znajdowana, 25.11.2026).
+    const naglowek = this.page.getByText('Jednostka statystyczna', { exact: true });
     return rekord === RekordParametryzacji.Statystyczny
-      ? main.locator('div').filter({ has: this.naglowekStatystycznej }).filter({ has: jo1 }).last()
-      : main.locator('div').filter({ has: jo1 }).filter({ hasNot: this.naglowekStatystycznej }).first();
+      ? main.locator('div').filter({ has: naglowek }).filter({ has: jo1 }).last()
+      : main.locator('div').filter({ has: jo1 }).filter({ hasNot: naglowek }).first();
   }
 
   /**
@@ -155,7 +158,19 @@ export class ParametryzacjaPage extends BasePage {
    * @returns lokator `input` / `select`
    */
   pole(pole: PoleParametryzacji, rekord = RekordParametryzacji.Glowny): Locator {
-    return this.kontener(pole, rekord).locator('input, select').first();
+    // Bez ukrytych pól list wyszukiwanych i pola „wpisz ręcznie” przy numerze rozliczeniowym (dev 25.11.2026).
+    return this.kontener(pole, rekord).locator('select, input:not([type=hidden]):not([type=checkbox])').first();
+  }
+
+  /**
+   * Lista wyszukiwana (DropdownSearch „Select an option”) rekordu – np. „Nr PS” (podpowiedź pierwszego wolnego PS)
+   * i „JO2” (np. „00 - Jednostki rzeczywiste”), dev 25.11.2026. Tekst listy = wybrana opcja.
+   * @param pole - etykieta z `PoleParametryzacji`
+   * @param rekord - rekord (domyślnie główny)
+   * @returns lokator listy (rola `combobox`)
+   */
+  lista(pole: PoleParametryzacji, rekord = RekordParametryzacji.Glowny): Locator {
+    return this.kontener(pole, rekord).getByRole('combobox');
   }
 
   /**
@@ -208,5 +223,15 @@ export class ParametryzacjaPage extends BasePage {
   /** Próbuje zapisać parametryzację (bez czekania na wynik) – do testów walidacji. */
   async sprobujZapisac(): Promise<void> {
     await this.przyciskZapisz.click();
+  }
+
+  /**
+   * PS podpowiadany przez EWI w liście „Nr PS” (pierwszy wolny, dev 25.11.2026) – wartość zależy od stanu dev.
+   * @returns 4-cyfrowy numer PS
+   */
+  async podpowiedzianyPs(): Promise<string> {
+    const lista = this.lista(PoleParametryzacji.NrPs);
+    await expect(lista).toHaveText(/\d{4}/);
+    return /\d{4}/.exec(await lista.innerText())?.[0] ?? '';
   }
 }

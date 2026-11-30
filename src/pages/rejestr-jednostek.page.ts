@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { PanelFiltrow, type UstawieniaFiltrow } from '../components/panel-filtrow.component';
 import { TabelaJednostek } from '../components/tabela-jednostek.component';
 import { BasePage } from './base.page';
-import { KartaJednostkiPage } from './karta-jednostki.page';
+import { EtykietaPola, KartaJednostkiPage } from './karta-jednostki.page';
 
 /**
  * Rejestr jednostek (`/EWI/UnitRegister`) – wspólna zakładka wszystkich ról.
@@ -80,6 +80,19 @@ export class RejestrJednostekPage extends BasePage {
    */
   async otworzKarteJednostki(mpk: string): Promise<KartaJednostkiPage> {
     return this.otworzKarte(await this.wyszukajJednostke(mpk));
+  }
+
+  /**
+   * MPK główny pierwszej jednostki z listy po ustawieniu filtrów (tylko odczyt karty). Do wyboru jednostki
+   * w formularzu „Nowe zgłoszenie”, gdy karta nie pokazuje akcji zgłoszeń (np. Administrator i KOC / SJO / Pion).
+   * @param filtry - filtry listy (typ, status, region)
+   * @returns MPK główny jednostki
+   */
+  async mpkPierwszejJednostki(filtry: UstawieniaFiltrow): Promise<string> {
+    await this.filtry.ustaw(filtry);
+    await expect(this.tabela.wiersze, `brak jednostek dla filtrów ${JSON.stringify(filtry)}`).not.toHaveCount(0);
+    const karta = await this.otworzKarte(0);
+    return (await karta.pole(EtykietaPola.MpkGlowny).innerText()).trim();
   }
 
   /**

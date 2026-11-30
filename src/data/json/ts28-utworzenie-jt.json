@@ -1,7 +1,7 @@
 {
   "nowaJednostka": {
     "obszar": "Obszar Operacji",
-    "pion": "Brak",
+    "pion": "Poza pionem",
     "przedrostek": "ul.",
     "ulica": "Testowa",
     "kodPocztowy": "00-805",
@@ -18,8 +18,8 @@
   "typJt": "Jednostka techniczna",
   "rodzajWMoichZgloszeniach": "Utworzenie",
   "rodzajWPodgladzie": "Dodanie nowej jednostki",
-  "pionBrak": "Brak",
-  "prezentacjaPionuBrak": "—",
+  "pionBrak": "Poza pionem",
+  "prezentacjaPionuBrak": "Poza pionem",
   "plikZalacznika": "zalacznik-testowy.pdf",
   "dniDataWsteczna": -30,
   "dniDataPrzyszla": 30,

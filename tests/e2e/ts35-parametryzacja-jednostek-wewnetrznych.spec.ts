@@ -1,5 +1,4 @@
-import { znajdzKonto } from '../../src/config/konta';
-import { BRAK_KONTA_KOC, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
+import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
 import { type NumeryTestowe, zbudujNumeryTestowe } from '../../src/data/builders/zgloszenie.builder';
 import * as ts35Dane from '../../src/data/json/ts35-parametryzacja-jednostek-wewnetrznych.json';
 import { Rola } from '../../src/data/rola';
@@ -17,7 +16,7 @@ import { type ParametryzacjaPage, PoleParametryzacji } from '../../src/pages/par
 
 const dane: DaneTs35 = ts35Dane;
 
-// Rola pliku: Administrator (parametryzacja); KOC z jednostkami wewnętrznymi zgłasza „Zgłaszający KOC/SJO/Pion”.
+// Administrator (P-38): parametryzuje i zgłasza KOC z jednostkami wewnętrznymi (zgłoszenia KOC zablokowane defektem).
 test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ mode: 'default', timeout: 300_000 });
@@ -60,7 +59,7 @@ async function kocZJednostkamiWParametryzacji(
   doSprzatania: string[],
   idPrzypadku: string,
 ): Promise<{ nazwaPelna: string; nazwyWewnetrznych: string[]; parametryzacja: ParametryzacjaPage }> {
-  const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+  const zglaszajacy = await dashboardRoli(Rola.Administrator);
   const { adres, nazwaPelna, nazwyWewnetrznych } = await zlozUtworzenieZJednostkamiWewnetrznymi(
     zglaszajacy,
     dane.typKoc,
@@ -102,7 +101,7 @@ test.describe(
   'TS_35 – Parametryzacja jednostek wewnętrznych KOC i SJO',
   { tag: ['@TS_35', '@BR-PAR-01', '@KO-11', '@KO-8.3', '@KO-16.4'], annotation: ZALOZENIE_JEDNOSTEK },
   () => {
-    test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
+    test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
     test(
       'TC-248 Numery jednostki wewnętrznej',
@@ -205,7 +204,7 @@ test.describe(
           zgloszeniaDoWycofania,
           'TC-251',
         );
-        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const uzytkownik = await dashboardRoli(Rola.Administrator);
         const rejestr = await uzytkownik.otworzRejestrJednostek();
 
         // Act
@@ -232,7 +231,7 @@ test.describe(
         );
 
         // Arrange
-        // TODO [ZAŁOŻENIE]: zgłoszenie zmiany KOC z nową jednostką wewnętrzną (Zgłaszający KOC) – po udostępnieniu w formularzu.
+        // TODO [ZAŁOŻENIE]: zgłoszenie zmiany KOC z nową jednostką wewnętrzną (Administrator, P-38) – po udostępnieniu w formularzu.
         const { mpkGlowny } = await zakonczoneKocZJednostkami(
           dashboardPage,
           dashboardRoli,

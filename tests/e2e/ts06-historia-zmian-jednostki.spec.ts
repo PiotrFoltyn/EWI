@@ -11,8 +11,7 @@ const dane: DaneTs06 = ts06Dane;
 
 // Rola jest opcją workera (logowanie raz na worker), dlatego ustawiana na poziomie pliku – jeden plik = jeden scenariusz.
 // TC-27, TC-28 (realizacja zgłoszenia w fixture) i TC-30 wymagają Administratora; TC-27 – TC-29 są dla „Użytkownika podstawowego”.
-// TODO [ZAŁOŻENIE]: odczyt historii w TC-27 – TC-29 przenieść na Rola.UzytkownikPodstawowy po założeniu konta
-// (osobny kontekst z sesją tej roli; zmianę nadal przeprowadza Administrator).
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
 test.use({ rola: Rola.Administrator });
 
 // Jeden worker, testy po kolei: TC-27 i TC-28 odczytują tę samą zmianę z fixture workera

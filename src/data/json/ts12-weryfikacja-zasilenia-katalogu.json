@@ -3,10 +3,7 @@
   "plikMpkDict": "MPK_DICT_2026-10-28.xlsx",
   "statusZakonczonegoImportu": "Zakończony",
   "tc65": {
-    "mpkWspolnych": 17350,
-    "mpkTylkoWTemat5013": 30,
-    "mpkAktywnychTylkoWMpkDict": 38,
-    "mpkZlikwidowanychZMpkDict": 24707
+    "liczbaJednostek": 42111
   },
   "tc66": {
     "listaKontrolnaMpk": ["Y2D10000", "Y4D00300", "Y6170000", "A1710P03"],

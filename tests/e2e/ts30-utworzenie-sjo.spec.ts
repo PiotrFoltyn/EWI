@@ -1,8 +1,8 @@
+import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION } from '../../src/data/blokady';
 import {
   OdpowiedzJednostekWewnetrznych,
   WariantJednostekWewnetrznych,
 } from '../../src/components/jednostki-wewnetrzne.component';
-import { znajdzKonto } from '../../src/config/konta';
 import { type DaneZgloszeniaUtworzenia, zbudujDaneUtworzenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts30Dane from '../../src/data/json/ts30-utworzenie-sjo.json';
 import { Rola } from '../../src/data/rola';
@@ -15,7 +15,8 @@ import type { ZgloszeniePage } from '../../src/pages/zgloszenie.page';
 
 const dane: DaneTs30 = ts30Dane;
 
-test.use({ rola: Rola.ZglaszajacyKocSjoPion });
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
+test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ timeout: 180_000 });
 
@@ -27,7 +28,7 @@ const ZALOZENIE_FORMULARZA = {
 
 /**
  * Otwiera formularz utworzenia SJO (kafelek „SJO”) i wypełnia pola wspólne (bez uzasadnienia).
- * @param dashboard - dashboard Zgłaszającego KOC/SJO/Pion
+ * @param dashboard - dashboard zgłaszającego (Administrator, P-38)
  * @param idPrzypadku - identyfikator przypadku
  * @returns formularz i dane zgłoszenia
  */
@@ -45,10 +46,7 @@ test.describe(
   'TS_30 – Zgłoszenie utworzenia SJO',
   { tag: ['@TS_30', '@BR-ZGL-01', '@BR-ZGL-02', '@KO-1', '@KO-26.2'] },
   () => {
-    test.fixme(
-      !znajdzKonto(Rola.ZglaszajacyKocSjoPion),
-      'Brak konta „Zgłaszający KOC/SJO/Pion” na dev – uzupełnij EWI_ZGLASZAJACY_KOC_SJO_PION_* w .env.',
-    );
+    test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
 
     test(
       'TC-220 Utworzenie SJO bez struktury wewnętrznej',

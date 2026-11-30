@@ -18,22 +18,22 @@ test.use({ rola: Rola.Administrator });
 const ZALOZENIE_SLOWNIKA = {
   type: 'założenie',
   description:
-    'K-09 / P-09: „słownik typów” = zakładka „Typ jednostki” w Zarządzanie → Słowniki SAP (jedyny edytowalny słownik na dev 16.11.2026). Tworzone pozycje mają unikalny kod i nazwę z buildera; nie da się ich usunąć – zostają w słowniku dev.',
+    'K-09 / P-09: „słownik typów” = zakładka „Typ jednostki / MPK” (CcType) w Zarządzanie → Słowniki SAP. Zakładka „Typ jednostki” dotyczy importu SAP i nie jest sprawdzana. Tworzone pozycje mają unikalny kod i nazwę z buildera; nie da się ich usunąć – zostają w słowniku dev.',
 };
 
 const POZA_SLOWNIKIEM =
-  'K-09: słownik „Typ jednostki” na dev zawiera typy regionalne (Centrala, Jednostka specjalistyczna…), a nie typy z Rejestru (KOC, SJO, Pion) – czeka na decyzję analityka.';
+  'K-09: filtr „Typ jednostki” Rejestru ma stałą listę (Agencja, KOC, Pion…, dev 27.11.2026), a nie pozycje słownika „Typ jednostki / MPK” (kody 07, 1a, A1…) – powiązanie słownika z listami wyboru czeka na decyzję analityka.';
 
 /** Nowa, unikalna pozycja słownika typów (dane stałe z JSON, unikalność z buildera). */
 const nowyTyp = (): PozycjaSlownika => zbudujPozycjeSlownika(dane.prefiksNazwyTypu, dane.zastosowanieTypu);
 
 /**
- * Otwiera słownik „Typ jednostki” w panelu Zarządzanie.
+ * Otwiera słownik „Typ jednostki / MPK” w panelu Zarządzanie.
  * @param dashboardPage - dashboard zalogowanego Administratora
  * @returns załadowany słownik typów
  */
 async function otworzSlownikTypow(dashboardPage: DashboardPage): Promise<SlownikComponent> {
-  return (await dashboardPage.otworzZarzadzanie()).otworzSlownik(Slownik.TypJednostki);
+  return (await dashboardPage.otworzZarzadzanie()).otworzSlownik(Slownik.TypJednostkiMpk);
 }
 
 test.describe(
@@ -69,6 +69,9 @@ test.describe(
         annotation: ZALOZENIE_SLOWNIKA,
       },
       async ({ dashboardPage }) => {
+        // Nie dodajemy pozycji bez możliwości sprawdzenia efektu – zostałaby w słowniku dev.
+        test.fixme(true, POZA_SLOWNIKIEM);
+
         // Arrange
         const typ = nowyTyp();
         const slownik = await otworzSlownikTypow(dashboardPage);
@@ -153,7 +156,7 @@ test.describe(
         // Nie próbujemy dezaktywować prawdziwej pozycji na współdzielonym dev – przy braku blokady zmieniłoby to dane.
         test.fixme(
           true,
-          `${POZA_SLOWNIKIEM} Brak typu „KOC” w słowniku i informacji, które pozycje są używane przez jednostki; treść komunikatu – P-04.`,
+          'K-09: brak informacji, które pozycje słownika „Typ jednostki / MPK” są używane przez jednostki; treść komunikatu – P-04.',
         );
 
         // Arrange
@@ -180,7 +183,7 @@ test.describe(
           {
             type: 'założenie',
             description:
-              'P-09: unikalność sprawdzana na pozycji utworzonej w Arrange (zamiast „SJO”, którego nie ma w słowniku) – ten sam kod i nazwa. EWI sprawdza unikalność KODU (komunikat z dev 16.11.2026); unikalność samej nazwy – do potwierdzenia.',
+              'P-09: unikalność sprawdzana na pozycji utworzonej w Arrange (zamiast „SJO”) – ten sam kod i nazwa. EWI sprawdza unikalność KODU (komunikat z dev 16.11.2026); unikalność samej nazwy – do potwierdzenia.',
           },
         ],
       },
@@ -315,7 +318,7 @@ test.describe(
         },
       },
       async ({ dashboardPage }) => {
-        test.fixme(true, 'Nie mamy integracji z SAP');  
+        test.fixme(true, 'Nie mamy integracji z SAP');
         // Arrange
         const zarzadzanie = await dashboardPage.otworzZarzadzanie();
 

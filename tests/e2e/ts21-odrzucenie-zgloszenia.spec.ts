@@ -11,7 +11,7 @@ import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zglosze
 
 const dane: DaneTs21 = ts21Dane;
 
-// Odrzuca Administrator; zgłoszenia składa Użytkownik podstawowy w osobnym kontekście (`dashboardRoli`).
+// Odrzuca Administrator; zgłoszenia składa też Administrator (P-38) w osobnym kontekście (`dashboardRoli`).
 test.use({ rola: Rola.Administrator });
 
 // Testy po kolei: zgłoszenie blokuje jednostkę, a równoległe testy wybrałyby tę samą wolną JT (jak TS_18 – TS_20).
@@ -20,7 +20,7 @@ test.describe.configure({ mode: 'default', timeout: 240_000 });
 const ZALOZENIE_DANYCH = {
   type: 'założenie',
   description:
-    'Zgłoszenie składa Użytkownik podstawowy dla pierwszej aktywnej JT bez otwartego zgłoszenia (wartości z datą i godziną); Administrator je przejmuje. Odrzucone zgłoszenie nie wymaga sprzątania; pozostałe zamyka fixture `zgloszeniaDoZamkniecia`.',
+    'Zgłoszenie składa Administrator (P-38, osobny kontekst) dla pierwszej aktywnej JT bez otwartego zgłoszenia (wartości z datą i godziną); Administrator je przejmuje. Odrzucone zgłoszenie nie wymaga sprzątania; pozostałe zamyka fixture `zgloszeniaDoZamkniecia`.',
 };
 
 const ZALOZENIE_OKNA = {
@@ -53,7 +53,7 @@ test.describe('TS_21 – Odrzucenie zgłoszenia', { tag: ['@TS_21', '@BR-ZGL-03'
     },
     async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
       // Arrange
-      const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+      const uzytkownik = await dashboardRoli(Rola.Administrator);
       const { adres, jednostka } = await zlozLikwidacje(
         uzytkownik,
         dane.filtryAktywnejJt,
@@ -94,7 +94,7 @@ test.describe('TS_21 – Odrzucenie zgłoszenia', { tag: ['@TS_21', '@BR-ZGL-03'
     },
     async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
       // Arrange
-      const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+      const uzytkownik = await dashboardRoli(Rola.Administrator);
       const { adres } = await zlozZmiane(
         uzytkownik,
         dane.filtryAktywnejJt,
@@ -127,7 +127,7 @@ test.describe('TS_21 – Odrzucenie zgłoszenia', { tag: ['@TS_21', '@BR-ZGL-03'
     },
     async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
       // Arrange
-      const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+      const uzytkownik = await dashboardRoli(Rola.Administrator);
       const { adres } = await zlozZmiane(
         uzytkownik,
         dane.filtryAktywnejJt,
@@ -162,7 +162,7 @@ test.describe('TS_21 – Odrzucenie zgłoszenia', { tag: ['@TS_21', '@BR-ZGL-03'
     },
     async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
       // Arrange
-      const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+      const uzytkownik = await dashboardRoli(Rola.Administrator);
       const { adres, jednostka } = await zlozLikwidacje(
         uzytkownik,
         dane.filtryAktywnejJt,
@@ -198,7 +198,7 @@ test.describe('TS_21 – Odrzucenie zgłoszenia', { tag: ['@TS_21', '@BR-ZGL-03'
     },
     async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
       // Arrange
-      const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+      const uzytkownik = await dashboardRoli(Rola.Administrator);
       const { adres, mpk } = await zlozZmiane(
         uzytkownik,
         dane.filtryAktywnejJt,

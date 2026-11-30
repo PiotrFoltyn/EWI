@@ -5,7 +5,10 @@ import type { DaneNowejJednostki } from '../../pages/zgloszenie.page';
 export interface DaneTs51 {
   filtryAktywnejJt: UstawieniaFiltrow;
   nowaJednostka: DaneNowejJednostki;
-  /** Etykiety pól formularza utworzenia JT (dev 23.11.2026): wymagane (z „*”) i bez oznaczenia wymagalności. */
+  /**
+   * Nazwy dostępności pól formularza utworzenia JT (dev 25.11.2026): wymagane (z „*” – generowaną przez CSS, poza
+   * tekstem etykiety) i bez oznaczenia wymagalności. „Data utworzenia” pominięta – zablokowana (defekt P-39, TC-359).
+   */
   polaDodaniaJtWymagane: string[];
   polaDodaniaJtNiewymagane: string[];
   regionJt: string;
@@ -29,11 +32,10 @@ export interface DaneTs51 {
 
 /** Dane stałe TS_52 – pola podstawiane i wyliczane na ekranie parametryzacji. */
 export interface DaneTs52 {
-  /** Adres nowej JT (TC-372: „ul. Puławska 15/3”). */
+  /** Adres nowej JT (TC-372: „ul. Puławska <nr z buildera>/3” – nr budynku z buildera, unikalny w przebiegu). */
   nowaJednostka: DaneNowejJednostki;
-  ulicaNumer: string;
-  /** TC-371: Nr PS i numer rozliczeniowy oraz oczekiwana „Wartość”. */
-  tc371: { ps: string; numerRozliczeniowy: string; wartosc: string };
+  /** TC-371: numer rozliczeniowy; „Nr PS” to podpowiedź pierwszego wolnego PS (dev 25.11.2026), Wartość = PS + numer. */
+  tc371: { numerRozliczeniowy: string };
   numeryRozliczenioweJt: string[];
   opcjeRodzajuMpk: string[];
   jo2Statystyczny: string;

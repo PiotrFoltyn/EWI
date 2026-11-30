@@ -7,7 +7,15 @@
     "typJednostki": "Jednostka techniczna",
     "status": "Zlikwidowana"
   },
+  "filtryJtKosztowej": {
+    "typJednostki": "Jednostka techniczna",
+    "status": "Aktywna",
+    "rodzajMpk": "W"
+  },
   "komunikatWyslania": "Zgłoszenie zostało wysłane.",
   "komunikatBrakuUzasadnienia": "Podaj uzasadnienie zgłoszenia.",
-  "poleZmianyNazwyKrotkiej": "Nazwa skrócona"
+  "poleZmianyNazwyKrotkiej": "Nazwa skrócona",
+  "komentarzOdrzucenia": "Koszty niezasadne – brak budżetu na zmianę przeznaczenia MPK",
+  "komunikatBrakuKomentarza": "Wpisz komentarz.",
+  "akcjeAkceptujacego": ["Akceptuj koszty", "Odrzuć"]
 }

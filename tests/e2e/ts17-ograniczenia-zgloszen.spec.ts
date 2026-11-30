@@ -1,3 +1,5 @@
+import { znajdzKonto } from '../../src/config/konta';
+import { BRAK_KONTA_KOC } from '../../src/data/blokady';
 import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts17Dane from '../../src/data/json/ts17-ograniczenia-zgloszen.json';
 import { Rola } from '../../src/data/rola';
@@ -9,8 +11,9 @@ import { PoleZmiany, RodzajZgloszenia, ZgloszeniePage } from '../../src/pages/zg
 
 const dane: DaneTs17 = ts17Dane;
 
-// Zgłaszającym jest Użytkownik podstawowy; Administrator (TC-121 – TC-123) działa w osobnym kontekście.
-test.use({ rola: Rola.UzytkownikPodstawowy });
+// Administrator (P-38) – zgłasza i obsługuje (obsługa w osobnym kontekście). Role sprawdzane w przypadkach uprawnień
+// (TC-117 – TC-119) otwiera `dashboardRoli`.
+test.use({ rola: Rola.Administrator });
 
 // Zgłoszenia blokują jednostkę – testy po kolei, żeby nie wybrały tej samej wolnej JT. Obieg z Administratorem jest długi.
 test.describe.configure({ mode: 'default', timeout: 240_000 });
@@ -20,8 +23,6 @@ const ZALOZENIE_DANYCH = {
   description:
     'Jednostka = pierwsza aktywna JT z Rejestru bez otwartego zgłoszenia; nazwy i uzasadnienia z datą i godziną (builder). Otwarte zgłoszenia fixture wycofuje po teście.',
 };
-
-const BRAK_ROLI_KOC = 'Brak konta „Zgłaszający KOC/SJO/Pion” na dev.';
 
 /**
  * Numer zgłoszenia (RequestId) z adresu podglądu.
@@ -42,9 +43,10 @@ test.describe(
         tag: ['@TC-117', TAGI.priorytet.wysoki, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
         annotation: { type: 'założenie', description: 'KOC Y2D10000 (TS_04, tylko odczyt).' },
       },
-      async ({ dashboardPage }) => {
+      async ({ dashboardRoli }) => {
         // Arrange
-        const rejestr = await dashboardPage.otworzRejestrJednostek();
+        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const rejestr = await uzytkownik.otworzRejestrJednostek();
 
         // Act
         const karta = await rejestr.otworzKarteJednostki(dane.mpkKoc);
@@ -72,12 +74,13 @@ test.describe(
           },
         ],
       },
-      async ({ dashboardPage }) => {
+      async ({ dashboardRoli }) => {
         // Arrange
-        const rejestr = await dashboardPage.otworzRejestrJednostek();
+        const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+        const rejestr = await uzytkownik.otworzRejestrJednostek();
         const kartaKoc = await rejestr.otworzKarteJednostki(dane.mpkKoc);
         const adres = dane.adresFormularzaZmiany.replace('{id}', kartaKoc.identyfikatorJednostki());
-        const page = dashboardPage.page;
+        const page = uzytkownik.page;
 
         // Act
         await page.goto(adres);
@@ -93,12 +96,13 @@ test.describe(
     test(
       'TC-119 Zgłaszający KOC/SJO/Pion nie zgłasza zmiany jednostki spoza swoich typów',
       { tag: ['@TC-119', TAGI.priorytet.wysoki, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
-      async ({ dashboardPage }) => {
-        test.fixme(true, BRAK_ROLI_KOC);
+      async ({ dashboardRoli }) => {
+        test.fixme(!znajdzKonto(Rola.ZglaszajacyKocSjoPion), BRAK_KONTA_KOC);
 
         // Arrange
-        // TODO [ZAŁOŻENIE]: sesja „Zgłaszający KOC/SJO/Pion” i MPK aktywnej agencji – po założeniu konta.
-        const formularz = await dashboardPage.otworzNoweZgloszenie(RodzajZgloszenia.Zmiana);
+        // TODO [ZAŁOŻENIE]: MPK aktywnej agencji (jednostka spoza typów KOC/SJO/Pion) – po założeniu konta.
+        const zglaszajacy = await dashboardRoli(Rola.ZglaszajacyKocSjoPion);
+        const formularz = await zglaszajacy.otworzNoweZgloszenie(RodzajZgloszenia.Zmiana);
 
         // Act
         const opcje = await formularz.wyszukajJednostke(dane.mpkKoc);
@@ -244,10 +248,9 @@ test.describe(
             'K-16 / P-52: [FIG] 13.10 – rejestr bez edycji, zmiany tylko przez zgłoszenie (BR-ADM-02 kryt. 1 dopuszcza edycję – rozstrzygnięte na korzyść [FIG]). Akcje edycji = przyciski/linki „Edytuj”, „Zapisz”, „Usuń”, „Zmień dane”.',
         },
       },
-      async ({ dashboardRoli }) => {
+      async ({ dashboardPage }) => {
         // Arrange
-        const administrator = await dashboardRoli(Rola.Administrator);
-        const rejestr = await administrator.otworzRejestrJednostek();
+        const rejestr = await dashboardPage.otworzRejestrJednostek();
         const wiersz = await rejestr.wyszukajJednostke(dane.mpkKoc);
         const akcjaEdycji = new RegExp(dane.wzorzecAkcjiEdycji, 'i');
         await expect(wiersz.getByRole('link', { name: akcjaEdycji })).toHaveCount(0);

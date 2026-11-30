@@ -11,7 +11,7 @@ import { PoleZmiany } from '../../src/pages/zgloszenie.page';
 
 const dane: DaneTs20 = ts20Dane;
 
-// Zwrot prowadzi Administrator; zgłoszenia składa i poprawia Użytkownik podstawowy w osobnym kontekście (`dashboardRoli`).
+// Zwrot prowadzi Administrator; zgłoszenia składa i poprawia też Administrator (P-38) w osobnym kontekście (`dashboardRoli`).
 test.use({ rola: Rola.Administrator });
 
 // Testy po kolei: zgłoszenie blokuje jednostkę, a równoległe testy wybrałyby tę samą wolną JT (jak TS_18, TS_19).
@@ -20,7 +20,7 @@ test.describe.configure({ mode: 'default', timeout: 240_000 });
 const ZALOZENIE_DANYCH = {
   type: 'założenie',
   description:
-    'Zgłoszenie zmiany nazwy długiej składa Użytkownik podstawowy dla pierwszej aktywnej JT bez otwartego zgłoszenia (nazwa z datą i godziną). Po teście fixture zwraca przejęte zgłoszenie do poprawy, a zgłaszający je wycofuje.',
+    'Zgłoszenie zmiany nazwy długiej składa Administrator (P-38, osobny kontekst) dla pierwszej aktywnej JT bez otwartego zgłoszenia (nazwa z datą i godziną). Po teście fixture zwraca przejęte zgłoszenie do poprawy, a zgłaszający je wycofuje.',
 };
 
 const ZALOZENIE_OKNA_ZWROTU = {
@@ -32,7 +32,7 @@ const ZALOZENIE_OKNA_ZWROTU = {
 const JEDNO_KONTO_ADMINISTRATORA =
   'Na dev jest jedno konto „Administrator” (EWI_ADMINISTRATOR w .env) – przypadek wymaga drugiego administratora.';
 
-/** Zgłoszenie Użytkownika podstawowego przejęte w Arrange przez Administratora. */
+/** Zgłoszenie złożone przez Administratora (osobny kontekst) i przejęte w Arrange przez Administratora. */
 interface PrzejeteZgloszenie {
   adres: string;
   nazwaDluga: string;
@@ -56,7 +56,7 @@ async function otworzPodglad(dashboard: DashboardPage, adres: string): Promise<P
 }
 
 /**
- * Użytkownik podstawowy zgłasza zmianę nazwy długiej wolnej JT, a Administrator przejmuje zgłoszenie
+ * Administrator (jako zgłaszający, osobny kontekst) zgłasza zmianę nazwy długiej wolnej JT, a Administrator przejmuje zgłoszenie
  * (warunek „Zgłoszenie zmiany w statusie »W realizacji«”). Adres trafia do sprzątania.
  * @param administrator - dashboard Administratora (rola pliku spec)
  * @param dashboardRoli - fixture otwierający dashboard innej roli
@@ -70,7 +70,7 @@ async function przygotujZgloszenieWRealizacji(
   doZamkniecia: string[],
   idPrzypadku: string,
 ): Promise<PrzejeteZgloszenie> {
-  const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
+  const uzytkownik = await dashboardRoli(Rola.Administrator);
   const zgloszenie = zbudujDaneZgloszenia(idPrzypadku);
   const { podglad: zlozone } = await uzytkownik.zglosZmianeNazwyDlugiejWolnejJednostki(
     dane.filtryAktywnejJt,

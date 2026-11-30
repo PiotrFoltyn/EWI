@@ -2,7 +2,7 @@
   "filtryAktywnejJt": { "typJednostki": "Jednostka techniczna", "status": "Aktywna" },
   "nowaJednostka": {
     "obszar": "Obszar Operacji",
-    "pion": "Brak",
+    "pion": "Poza pionem",
     "przedrostek": "ul.",
     "ulica": "Testowa",
     "kodPocztowy": "00-805",
@@ -12,9 +12,7 @@
     "Nazwa pełna*",
     "Nazwa długa*",
     "Nazwa krótka (skrót)*",
-    "Data utworzenia*",
     "Obszar*",
-    "Pion*",
     "Adres siedziby – przedrostek*",
     "Ulica*",
     "Nr budynku*",
@@ -23,7 +21,7 @@
     "Uzasadnienie zgłoszenia*",
     "Czy nr MPK ma służyć do ewidencji kosztów? *"
   ],
-  "polaDodaniaJtNiewymagane": ["Typ jednostki", "Region", "Nr lokalu (opcjonalnie)"],
+  "polaDodaniaJtNiewymagane": ["Typ jednostki", "Region", "Pion", "Nr lokalu (opcjonalnie)"],
   "regionJt": "Centrala",
   "typJt": "Jednostka techniczna",
   "typKoc": { "kafelek": "KOC", "typ": "Departament/Biuro" },

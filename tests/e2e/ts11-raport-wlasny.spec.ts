@@ -12,8 +12,7 @@ const dane: DaneTs11 = ts11Dane;
 const { kolumny } = dane;
 
 // Administrator: karta „Raport ad hoc” („Generuj raport” → „Ostatni raport ad hoc” → „Pobierz”).
-// TODO [ZAŁOŻENIE]: przenieść na Rola.UzytkownikPodstawowy, gdy jego karta „Własny raport” zacznie działać –
-// dev 19.11.2026: „Generuj i pobierz raport” nie aktywuje się mimo obu dat (defekt).
+// Administrator – scenariusz nie sprawdza uprawnień (zasada: domyślnie konto Administratora, P-38).
 test.use({ rola: Rola.Administrator });
 
 // Generowanie raportu ad hoc jest globalne (jedno naraz, „Generuj raport” zablokowany w trakcie) – testy pliku

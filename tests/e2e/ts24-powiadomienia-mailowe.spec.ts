@@ -14,7 +14,7 @@ import type { DashboardPage } from '../../src/pages/dashboard.page';
 
 const dane: DaneTs24 = ts24Dane;
 
-// Przejścia wykonują Administrator (rola pliku) i Użytkownik podstawowy (`dashboardRoli`).
+// Przejścia wykonuje Administrator (P-38): rola pliku i zgłaszający w osobnym kontekście (`dashboardRoli`).
 test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ mode: 'default', timeout: 240_000 });
@@ -162,7 +162,7 @@ test.describe(
           // Arrange
           const k: KontekstPrzejscia = {
             administrator: dashboardPage,
-            zglaszajacy: await dashboardRoli(Rola.UzytkownikPodstawowy),
+            zglaszajacy: await dashboardRoli(Rola.Administrator),
             doZamkniecia: zgloszeniaDoZamkniecia,
             idPrzypadku: przypadek.id,
           };

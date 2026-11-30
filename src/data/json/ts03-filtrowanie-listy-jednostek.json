@@ -2,7 +2,7 @@
   "tc10": {
     "filtry": { "typJednostki": "KOC (departament/biuro)" },
     "typWKolumnie": "KOC",
-    "oczekiwanaLiczbaWynikow": 525
+    "oczekiwanaLiczbaWynikow": 561
   },
   "tc11": {
     "filtry": { "pion": "PBE – Pion Bezpieczeństwa" },
@@ -24,7 +24,7 @@
     "filtry": { "typJednostki": "SJO", "region": "Z – jednostka specjalistyczna" },
     "fragmentNazwy": "departament",
     "typWKolumnie": "SJO",
-    "oczekiwanaLiczbaWynikow": 10
+    "oczekiwanaLiczbaWynikow": 18
   },
   "tc15": {
     "filtry": { "typJednostki": "Pion", "region": "A – wrocławski" },

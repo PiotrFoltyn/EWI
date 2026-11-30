@@ -37,7 +37,7 @@
       },
       {
         "etykieta": "Data utworzenia",
-        "wartosc": "19.11.2026"
+        "wartosc": "26.11.2026"
       },
       {
         "etykieta": "MPK główny",
@@ -105,13 +105,13 @@
       "mpk": "Y2D10000",
       "typWNaglowku": "KOC",
       "status": "Aktywna",
-      "dataUtworzenia": "19.11.2026"
+      "dataUtworzenia": "26.11.2026"
     },
     "zlikwidowana": {
       "mpk": "AA140P18",
       "typWNaglowku": "Pośrednik",
       "status": "Zlikwidowana",
-      "dataUtworzenia": "19.11.2026",
+      "dataUtworzenia": "26.11.2026",
       "dataLikwidacji": "24.12.2018"
     }
   },

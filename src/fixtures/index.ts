@@ -128,7 +128,8 @@ function opcjeKontekstu(info: WorkerInfo | TestInfo, storageState: string): Brow
  * i zapisuje sesję; każdy test startuje z tą sesją (`storageState`), więc nie loguje się ponownie.
  */
 export const test = base.extend<FixturesEwi, OpcjeEwi & FixturesWorkeraEwi>({
-  rola: [Rola.UzytkownikPodstawowy, { option: true, scope: 'worker' }],
+  // Domyślnie Administrator (P-38) – inne role tylko w przypadkach sprawdzających uprawnienia.
+  rola: [Rola.Administrator, { option: true, scope: 'worker' }],
 
   sesjaRoli: [
     async ({ rola, browser }, use, workerInfo) => {
@@ -234,8 +235,9 @@ export const test = base.extend<FixturesEwi, OpcjeEwi & FixturesWorkeraEwi>({
       await use(adresy);
       // Test walidacji, który skończył się na podglądzie zgłoszenia (formularz przepuścił błędne dane – defekt),
       // też zostawiłby otwarte zgłoszenie – wycofujemy je razem z zarejestrowanymi.
+      // Tylko podgląd (`/Request?RequestId=<n>`) – inne ekrany zgłoszenia (np. parametryzacja) też mają `RequestId`.
       const biezacy = page.url();
-      if (/RequestId=[1-9]\d*/.test(biezacy) && !adresy.includes(biezacy)) {
+      if (/\/Request\?RequestId=[1-9]\d*/.test(biezacy) && !adresy.includes(biezacy)) {
         adresy.push(biezacy);
       }
       for (const adres of adresy) {
