@@ -29,6 +29,8 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      // Tylko tests/e2e – tests/zablokowane-p38 (przypadki KOC/SJO/Pion zgłaszane przez Administratora, niemożliwe wg
+      // ustalenia P-38 z 01.12.2026) jest kompilowany i lintowany, ale nie uruchamiany.
       testMatch: /e2e\/.*\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },

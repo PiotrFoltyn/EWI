@@ -1,8 +1,4 @@
-import {
-  DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW,
-  DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION,
-  DEFEKT_ZAPISU_PARAMETRYZACJI,
-} from '../../src/data/blokady';
+import { DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
 import { zbudujNumeryTestowe } from '../../src/data/builders/zgloszenie.builder';
 import * as ts34Dane from '../../src/data/json/ts34-parametryzacja-pionu-i-jt.json';
 import { Rola } from '../../src/data/rola';
@@ -13,15 +9,15 @@ import {
   przejmijIOtworzParametryzacje,
   sparametryzujIZakoncz,
   zlozUtworzenieJt,
-  zlozUtworzenieTypu,
 } from '../../src/flows/obieg-zgloszenia.flow';
-import { KolumnaHistorii, KolumnaKomorkiMpk } from '../../src/pages/karta-jednostki.page';
+import { KolumnaKomorkiMpk } from '../../src/pages/karta-jednostki.page';
 import { PoleParametryzacji } from '../../src/pages/parametryzacja.page';
 import { StatusZgloszenia } from '../../src/pages/podglad-zgloszenia.page';
 
 const dane: DaneTs34 = ts34Dane;
 
-// Administrator (P-38): parametryzuje, zgłasza JT i Pion oraz akceptuje koszty (Pion i koszty zablokowane defektami).
+// Administrator (P-38): parametryzuje, zgłasza JT i akceptuje koszty (koszty zablokowane defektem). Przypadki Pionu
+// (TC-244, TC-245) – `tests/zablokowane-p38`.
 test.use({ rola: Rola.Administrator });
 
 test.describe.configure({ mode: 'default', timeout: 300_000 });
@@ -39,73 +35,6 @@ test.describe(
     annotation: ZALOZENIE_PARAMETRYZACJI,
   },
   () => {
-    test(
-      'TC-244 Parametry Pionu',
-      { tag: ['@TC-244', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
-      async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
-
-        // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.Administrator);
-        const { adres } = await zlozUtworzenieTypu(
-          zglaszajacy,
-          dane.typPion,
-          dane.nowaJednostka,
-          zgloszeniaDoWycofania,
-          'TC-244',
-          false,
-        );
-
-        // Act
-        const parametryzacja = await przejmijIOtworzParametryzacje(dashboardPage, adres);
-
-        // Assert
-        await expect(parametryzacja.literaJo1()).toHaveText(dane.literaY);
-        await expect(parametryzacja.pole(PoleParametryzacji.Jo2)).toHaveValue(dane.jo2Pionu);
-        await expect(parametryzacja.pole(PoleParametryzacji.Jo3)).toHaveValue(dane.jo3);
-        await expect(parametryzacja.naglowekStatystycznej).toHaveCount(0);
-        await expect(parametryzacja.pole(PoleParametryzacji.PsJednostkiNadrzednej)).toHaveValue(dane.psNadrzednejPionu);
-        await expect(parametryzacja.pole(PoleParametryzacji.NumerRozliczeniowy).locator('option:checked')).toHaveText(
-          dane.numerRozliczeniowyPionu,
-        );
-      },
-    );
-
-    test(
-      'TC-245 Zakończenie utworzenia Pionu',
-      { tag: ['@TC-245', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
-      async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
-        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
-
-        // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.Administrator);
-        const { adres } = await zlozUtworzenieTypu(
-          zglaszajacy,
-          dane.typPion,
-          dane.nowaJednostka,
-          zgloszeniaDoWycofania,
-          'TC-245',
-          false,
-        );
-        const parametryzacja = await przejmijIOtworzParametryzacje(dashboardPage, adres);
-        const { jo1, ozsi } = zbudujNumeryTestowe();
-        const mpk = `${dane.literaY}${jo1}${dane.jo2Pionu}${dane.jo3}`;
-
-        // Act
-        await sparametryzujIZakoncz(parametryzacja, { jo1, ozsi });
-
-        // Assert
-        const karta = await (await dashboardPage.otworzRejestrJednostek()).otworzKarteJednostki(mpk);
-        await expect(karta.znacznikiNaglowka.filter({ hasText: dane.statusAktywna })).toHaveCount(1);
-        await expect(karta.wierszKomorkiMpk(`${dane.literaY}${jo1}${dane.jo2Statystyczny}${dane.jo3}`)).toHaveCount(0);
-        await expect(karta.kolumnaHistorii(KolumnaHistorii.RodzajZmiany).first()).toHaveText(
-          dane.rodzajHistoriiUtworzenie,
-        );
-      },
-    );
-
     test(
       'TC-246 JT kosztowa – rodzaj MPK W',
       {

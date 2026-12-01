@@ -1,4 +1,4 @@
-import { dataIso } from '../../src/components/kalendarz.component';
+import { dataEwi } from '../../src/components/kalendarz.component';
 import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts20Dane from '../../src/data/json/ts20-zwrot-do-poprawy.json';
 import { Rola } from '../../src/data/rola';
@@ -252,7 +252,7 @@ test.describe(
         await expect(podglad.status(StatusZgloszenia.ZwroconeDoPoprawy)).toBeVisible();
         await expect(podglad.naglowekKomentarzaAdministratora).toBeVisible();
         await expect(podglad.daneZgloszenia).toContainText(
-          podglad.wzorzecKomentarzaAdministratora(loginAdministratora, dataIso(dataZaDni(0)), dane.komentarzZwrotu),
+          podglad.wzorzecKomentarzaAdministratora(loginAdministratora, dataEwi(dataZaDni(0)), dane.komentarzZwrotu),
         );
         await expect(podglad.przyciskiAkcji).toHaveCount(dane.akcjeZglaszajacego.length);
         for (const akcja of dane.akcjeZglaszajacego) {

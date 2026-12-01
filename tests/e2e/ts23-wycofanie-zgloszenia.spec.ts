@@ -1,4 +1,4 @@
-import { dataIso } from '../../src/components/kalendarz.component';
+import { dataEwi } from '../../src/components/kalendarz.component';
 import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts23Dane from '../../src/data/json/ts23-wycofanie-zgloszenia.json';
 import { Rola } from '../../src/data/rola';
@@ -80,7 +80,7 @@ test.describe(
         const wpis = podglad
           .wierszeHistorii(dane.zdarzenieWycofaniaZarejestrowanego)
           .filter({ hasText: loginZglaszajacego })
-          .filter({ hasText: dataIso(dataZaDni(0)) });
+          .filter({ hasText: dataEwi(dataZaDni(0)) });
         await expect(wpis).toHaveCount(1);
       },
     );

@@ -57,6 +57,7 @@ PascalCase: klasy, interfejsy, typy, enumy (i ich wartości). camelCase: zmienne
 - **Domyślnie konto Administratora** (P-38: na potrzeby testów Administrator może wykonać wszystkie czynności). Każdy scenariusz i przypadek, który **nie sprawdza uprawnień roli**, działa na Administratorze – także wtedy, gdy w arkuszu czynność wykonuje Użytkownik podstawowy, Zgłaszający KOC/SJO/Pion czy Akceptujący koszty (zgłoszenie składa, pobiera, akceptuje i obsługuje Administrator; w obiegu wieloosobowym `dashboardRoli(Rola.Administrator)` daje osobny kontekst tej samej roli).
 - Inną rolę stosuj **tylko w przypadkach sprawdzających uprawnienia**: widoczność menu / kafelków / danych dla roli, brak dostępu (także przez URL), macierz uprawnień, poufność, „tylko własne zgłoszenia”, rozdział ról (np. drugi akceptujący). Wtedy rola pliku zostaje Administrator, a rolę sprawdzaną otwiera `dashboardRoli(rola)`, warunkowo `test.fixme(!znajdzKonto(rola), …)`.
 - Gdy Administrator nie ma na dev funkcji, którą wg P-38 powinien mieć – `test.fixme` z opisem defektu (stałe w `src/data/blokady.ts`), nie powrót do innej roli.
+- Wyjątek (ustalenie 01.12.2026): Administrator **nie zgłasza** utworzenia, zmiany ani likwidacji KOC / SJO / Pionu – to nie defekt. Takie przypadki idą do `tests/zablokowane-p38/` (plik o tej samej nazwie co scenariusz w `tests/e2e`), który nie jest uruchamiany.
 
 ## 7. Dane testowe
 

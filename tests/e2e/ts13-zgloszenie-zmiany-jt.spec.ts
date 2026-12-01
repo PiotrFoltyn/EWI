@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { dataIso, dataPl } from '../../src/components/kalendarz.component';
+import { dataEwi, dataPl } from '../../src/components/kalendarz.component';
 import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts13Dane from '../../src/data/json/ts13-zgloszenie-zmiany-jt.json';
 import { Rola } from '../../src/data/rola';
@@ -413,7 +413,7 @@ test.describe(
         await formularz.kalendarz.kliknijDzien(wczoraj);
 
         // Assert
-        await expect(formularz.kalendarz.pole).not.toHaveValue(dataIso(wczoraj));
+        await expect(formularz.kalendarz.pole).not.toHaveValue(dataEwi(wczoraj));
       },
     );
 
@@ -435,7 +435,7 @@ test.describe(
         // Assert
         await podglad.expectLoaded();
         await expect(podglad.status(StatusZgloszenia.Zarejestrowane)).toBeVisible();
-        await expect(podglad.daneZgloszenia).toContainText(new RegExp(`Zmiana obowiązuje od\\s*${dataIso(dzis)}`));
+        await expect(podglad.daneZgloszenia).toContainText(new RegExp(`Zmiana obowiązuje od\\s*${dataEwi(dzis)}`));
       },
     );
 

@@ -8,10 +8,12 @@ export const BRAK_KONTA_KOC =
 /**
  * P-38 + zasada „domyślnie konto Administratora”: Administrator składa też zgłoszenia utworzenia KOC / SJO / Pionu.
  * Dev 25.11.2026: jedyny kafelek Administratora to „Nowe zgłoszenie – jednostka techniczna +”, a „Typ jednostki” w
- * formularzu utworzenia jest zablokowany na „Jednostka techniczna”.
+ * formularzu utworzenia jest zablokowany na „Jednostka techniczna”. Potwierdzone ponownie na dev 01.12.2026 (walidacja
+ * TS_30, TS_31): dashboard bez kafelków KOC/SJO/Pion i bez „+ Nowe zgłoszenie”, lista „Typ jednostki” (zablokowana) ma
+ * jedyną opcję „Jednostka techniczna”.
  */
 export const DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION =
-  'Defekt (P-38): Administrator nie może zgłosić utworzenia KOC/SJO/Pion – tylko kafelek „Nowe zgłoszenie – jednostka techniczna +”, „Typ jednostki” zablokowany na JT (dev 25.11.2026). Po poprawce usuń fixme.';
+  'Defekt (P-38): Administrator nie może zgłosić utworzenia KOC/SJO/Pion – tylko kafelek „Nowe zgłoszenie – jednostka techniczna +”, „Typ jednostki” zablokowany na JT (dev 25.11.2026, potwierdzone 01.12.2026). Po poprawce usuń fixme.';
 
 /**
  * P-38 + zasada „domyślnie konto Administratora”: decyzję kosztową podejmuje Administrator. Dev 25.11.2026

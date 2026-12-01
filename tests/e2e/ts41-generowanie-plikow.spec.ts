@@ -1,4 +1,4 @@
-import { dataIso } from '../../src/components/kalendarz.component';
+import { dataEwi, dataIso } from '../../src/components/kalendarz.component';
 import { ZAKAZ_WYSYLKI_ZEWNETRZNEJ } from '../../src/data/blokady';
 import { dataZaDni } from '../../src/data/builders/zgloszenie.builder';
 import * as ts41Dane from '../../src/data/json/ts41-generowanie-plikow.json';
@@ -7,7 +7,6 @@ import { TAGI } from '../../src/data/tagi';
 import type { DaneTs41 } from '../../src/data/types/raporty.types';
 import { expect, test } from '../../src/fixtures';
 import { RaportStandardowy } from '../../src/pages/raporty.page';
-import { dzisiejszaDataIso } from '../../src/utils/wzorce';
 
 const dane: DaneTs41 = ts41Dane;
 
@@ -48,7 +47,7 @@ test.describe(
         // Assert
         const wygenerowano = raporty.wygenerowano(RaportStandardowy.MpkDict);
         await expect(wygenerowano).not.toHaveText(przedGenerowaniem, { timeout: 180_000 });
-        await expect(wygenerowano).toHaveText(new RegExp(`^${dzisiejszaDataIso()} \\d{2}:\\d{2} · ${login}$`));
+        await expect(wygenerowano).toHaveText(new RegExp(`^${dataEwi(new Date())} \\d{2}:\\d{2} · ${login}$`));
         const pobranie = await raporty.pobierz(RaportStandardowy.MpkDict);
         await pobranie.saveAs(testInfo.outputPath(pobranie.suggestedFilename()));
         expect(pobranie.suggestedFilename()).toMatch(/\.xlsx$/);

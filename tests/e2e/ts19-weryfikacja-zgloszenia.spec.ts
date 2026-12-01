@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW } from '../../src/data/blokady';
 import * as path from 'node:path';
-import { dataIso } from '../../src/components/kalendarz.component';
+import { dataEwi } from '../../src/components/kalendarz.component';
 import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts19Dane from '../../src/data/json/ts19-weryfikacja-zgloszenia.json';
 import { Rola } from '../../src/data/rola';
@@ -199,7 +199,7 @@ test.describe(
           `${dane.nowaUlica} ${nrBudynku}`,
         );
 
-        const dataZmiany = dataIso(dataZaDni(dane.dniDoZmiany));
+        const dataZmiany = dataEwi(dataZaDni(dane.dniDoZmiany));
         for (const wiersz of [wierszNazwy, wierszAdresu]) {
           await expect(podglad.komorkaZmiany(wiersz, KolumnaZmiany.OdKiedy)).toHaveText(dataZmiany);
           await expect(podglad.komorkaZmiany(wiersz, KolumnaZmiany.PoleWSap)).toContainText(
@@ -246,7 +246,7 @@ test.describe(
         await expect(podglad.jo2RekordowDoZamkniecia).toHaveText(jo2);
         await expect(podglad.sekcjaRekordowDoZamkniecia).toContainText(jednostka.mpk);
         await expect(podglad.sekcjaRekordowDoZamkniecia).toContainText(jednostka.mpkStatystyczna);
-        const dataLikwidacji = dataIso(dataZaDni(dane.dniDoLikwidacji));
+        const dataLikwidacji = dataEwi(dataZaDni(dane.dniDoLikwidacji));
         await expect(podglad.daneZgloszenia).toContainText(
           podglad.wzorzecPola(dane.etykiety.dataLikwidacji, dataLikwidacji),
         );

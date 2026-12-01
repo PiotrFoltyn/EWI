@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import * as path from 'node:path';
-import { dataIso } from '../../src/components/kalendarz.component';
+import { dataEwi } from '../../src/components/kalendarz.component';
 import {
   type DaneZgloszeniaUtworzenia,
   dataZaDni,
@@ -362,7 +362,7 @@ test.describe(
           // Assert
           await expect(podglad.status(StatusZgloszenia.Zarejestrowane)).toBeVisible();
           await expect(podglad.daneZgloszenia).toContainText(
-            podglad.wzorzecPola(dane.etykiety.dataUtworzenia, dataIso(dataUtworzenia)),
+            podglad.wzorzecPola(dane.etykiety.dataUtworzenia, dataEwi(dataUtworzenia)),
           );
         },
       );

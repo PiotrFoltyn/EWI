@@ -15,7 +15,7 @@
   "numeryRozliczenioweJt": ["10200003", "10201068"],
   "opcjeRodzajuMpk": ["W", "H", "E"],
   "jo2Statystyczny": "97",
-  "wazneDo": "9999-12-31",
+  "wazneDo": "31-12-9999",
   "tc374": {
     "typKafelka": "Pion",
     "psNadrzednej": "0001",

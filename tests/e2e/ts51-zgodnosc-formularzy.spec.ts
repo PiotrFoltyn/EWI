@@ -1,6 +1,4 @@
 import * as path from 'node:path';
-import { OdpowiedzJednostekWewnetrznych } from '../../src/components/jednostki-wewnetrzne.component';
-import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION } from '../../src/data/blokady';
 import { zbudujDaneUtworzenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts51Dane from '../../src/data/json/ts51-zgodnosc-formularzy.json';
 import { Rola } from '../../src/data/rola';
@@ -80,86 +78,6 @@ test.describe(
         await expect(formularz.region).toHaveValue(dane.regionJt);
       },
     );
-
-    test(
-      'TC-362 Pola formularza dodania KOC',
-      { tag: ['@TC-362', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
-      async ({ dashboardRoli }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
-
-        // Arrange
-        const zglaszajacy = await dashboardRoli(Rola.Administrator);
-        const formularz = await zglaszajacy.otworzFormularzUtworzeniaTypu(dane.typKoc.kafelek);
-
-        // Act
-        await formularz.jednostkiWewnetrzne.odpowiedz(OdpowiedzJednostekWewnetrznych.Tak);
-
-        // Assert
-        await expect(formularz.typJednostki.getByRole('option', { selected: true })).toHaveText(dane.typKoc.typ);
-        await expect(formularz.ewidencjaKosztowTak).toHaveCount(0);
-        for (const pytanie of dane.pytaniaJednostkiWewnetrznej) {
-          await expect(
-            formularz.page
-              .getByRole('main')
-              .getByText(new RegExp(escapujRegex(pytanie)))
-              .first(),
-          ).toBeVisible();
-        }
-      },
-    );
-
-    for (const { id, nazwa, typ, priorytet, regresja, polaStruktury } of [
-      {
-        id: 'TC-363',
-        nazwa: 'Pola formularza dodania SJO',
-        typ: dane.typSjo,
-        priorytet: TAGI.priorytet.sredni,
-        regresja: false,
-        polaStruktury: 1,
-      },
-      {
-        id: 'TC-364',
-        nazwa: 'Pola formularza dodania Pionu',
-        typ: dane.typPion,
-        priorytet: TAGI.priorytet.wysoki,
-        regresja: true,
-        polaStruktury: 0,
-      },
-    ]) {
-      test(
-        `${id} ${nazwa}`,
-        {
-          tag: [
-            `@${id}`,
-            priorytet,
-            TAGI.rodzaj.pozytywny,
-            TAGI.warstwa.e2e,
-            regresja ? TAGI.kwalifikacja.regresja : TAGI.warstwa.e2e,
-          ],
-          annotation: {
-            type: 'założenie',
-            description:
-              'SJO: pola jak KOC (pytanie o jednostki wewnętrzne obecne). Pion: bez pola „Pion” i bez pytania (P-41).',
-          },
-        },
-        async ({ dashboardRoli }) => {
-          test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
-
-          // Arrange
-          const zglaszajacy = await dashboardRoli(Rola.Administrator);
-
-          // Act
-          const formularz = await zglaszajacy.otworzFormularzUtworzeniaTypu(typ.kafelek);
-
-          // Assert
-          await expect(formularz.typJednostki.getByRole('option', { selected: true })).toHaveText(typ.typ);
-          await expect(formularz.pion).toHaveCount(polaStruktury);
-          await expect(formularz.jednostkiWewnetrzne.pytanie).toHaveCount(polaStruktury);
-          await expect(formularz.nazwaPelna).toBeVisible();
-          await expect(formularz.obszar).toBeVisible();
-        },
-      );
-    }
 
     test(
       'TC-365 Pola formularza zmiany danych',
@@ -308,25 +226,6 @@ test.describe(
         // Assert
         await expect(formularz.komunikatWalidacji(dane.komunikatBrakuUzasadnienia)).toBeVisible();
         await expect(formularz.page).not.toHaveURL(/RequestId=[1-9]/);
-      },
-    );
-
-    test(
-      'TC-370 Nazwa długa 41 znaków przy dodaniu KOC',
-      { tag: ['@TC-370', TAGI.priorytet.sredni, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, '@BR-PAR-04'] },
-      async ({ dashboardRoli }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
-
-        // Arrange
-        expect(dane.nazwaDluga41Znakow).toHaveLength(dane.limitNazwyDlugiej + 1);
-        const zglaszajacy = await dashboardRoli(Rola.Administrator);
-        const formularz = await zglaszajacy.otworzFormularzUtworzeniaTypu(dane.typKoc.kafelek);
-
-        // Act
-        await formularz.nazwaDluga.pressSequentially(dane.nazwaDluga41Znakow);
-
-        // Assert
-        await expect(formularz.nazwaDluga).toHaveValue(dane.nazwaDluga41Znakow.slice(0, dane.limitNazwyDlugiej));
       },
     );
 

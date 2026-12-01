@@ -1,4 +1,4 @@
-import { dataIso } from '../../src/components/kalendarz.component';
+import { dataEwi, dataIso } from '../../src/components/kalendarz.component';
 import { terminZaGodzin } from '../../src/data/builders/plan-generowania.builder';
 import { dataZaDni } from '../../src/data/builders/zgloszenie.builder';
 import * as ts10Dane from '../../src/data/json/ts10-pliki-dla-odbiorcow.json';
@@ -9,7 +9,7 @@ import { expect, test } from '../../src/fixtures';
 import { EtykietaPola } from '../../src/pages/karta-jednostki.page';
 import { RaportStandardowy } from '../../src/pages/raporty.page';
 import { czytajArkusz, nazwyKolumn, wierszeDanych, zapiszPobranie } from '../../src/utils/excel';
-import { dzisiejszaDataIso, escapujRegex } from '../../src/utils/wzorce';
+import { escapujRegex } from '../../src/utils/wzorce';
 
 const dane: DaneTs10 = ts10Dane;
 const { kolumny } = dane;
@@ -121,7 +121,7 @@ test.describe(
         // Act
         await raporty.generuj(RaportStandardowy.MpkDict);
         // Generowanie jest asynchroniczne – plik jest gotowy, gdy „Wygenerowano” pokazuje dzisiejszą datę i nową godzinę.
-        await expect(raporty.wygenerowano(RaportStandardowy.MpkDict)).toContainText(dzisiejszaDataIso(), {
+        await expect(raporty.wygenerowano(RaportStandardowy.MpkDict)).toContainText(dataEwi(new Date()), {
           timeout: 180_000,
         });
         await expect(raporty.wygenerowano(RaportStandardowy.MpkDict)).not.toHaveText(przedGenerowaniem);
@@ -197,7 +197,7 @@ test.describe(
 
         // Act
         await raporty.generuj(RaportStandardowy.Temat5013);
-        await expect(raporty.wygenerowano(RaportStandardowy.Temat5013)).toContainText(dzisiejszaDataIso(), {
+        await expect(raporty.wygenerowano(RaportStandardowy.Temat5013)).toContainText(dataEwi(new Date()), {
           timeout: 180_000,
         });
         await expect(raporty.wygenerowano(RaportStandardowy.Temat5013)).not.toHaveText(przedGenerowaniem);
@@ -213,7 +213,7 @@ test.describe(
           wiersze.filter((w) => w[kolumny.kodMpk] === dane.znacznikLikwidacji),
           'wiersze „_likw”',
         ).toHaveLength(0);
-        await expect(raporty.wygenerowano(RaportStandardowy.Temat5013)).toContainText(dzisiejszaDataIso());
+        await expect(raporty.wygenerowano(RaportStandardowy.Temat5013)).toContainText(dataEwi(new Date()));
       },
     );
 

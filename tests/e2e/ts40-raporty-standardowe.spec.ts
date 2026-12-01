@@ -1,4 +1,4 @@
-import { dzisiejszaDataIso } from '../../src/utils/wzorce';
+import { dataEwi } from '../../src/components/kalendarz.component';
 import * as ts40Dane from '../../src/data/json/ts40-raporty-standardowe.json';
 import { Rola } from '../../src/data/rola';
 import { TAGI } from '../../src/data/tagi';
@@ -52,13 +52,13 @@ test.describe(
         // Arrange
         const uzytkownik = await dashboardRoli(Rola.UzytkownikPodstawowy);
         const raporty = await uzytkownik.otworzRaporty();
-        await expect(raporty.stanNaDzien).toContainText(dzisiejszaDataIso());
+        await expect(raporty.stanNaDzien).toContainText(dataEwi(new Date()));
 
         // Act
         const plik = await zapiszPobranie(await raporty.pobierz(RaportStandardowy.Temat5013), testInfo);
 
         // Assert
-        await expect(raporty.wygenerowano(RaportStandardowy.Temat5013)).toHaveText(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+        await expect(raporty.wygenerowano(RaportStandardowy.Temat5013)).toHaveText(/\d{2}-\d{2}-\d{4} \d{2}:\d{2}/);
         const wiersze = wierszeDanych(await czytajArkusz(plik), dane.wierszNaglowkowTemat5013);
         expect(wiersze.length, 'wiersze danych').toBeGreaterThan(0);
       },

@@ -17,7 +17,18 @@ const MIESIACE = [
 ];
 
 /**
- * Data w formacie „RRRR-MM-DD” (format pól dat EWI) – liczona z daty lokalnej, bez przesunięcia strefy.
+ * Data w formacie „DD-MM-RRRR” – format dat EWI od 01.12.2026 (wcześniej „RRRR-MM-DD”): pola dat z kalendarzem,
+ * podgląd i historia zgłoszenia, raporty („Wygenerowano”, „Stan na dzień”), parametryzacja. Liczona z daty lokalnej.
+ * @param data - data
+ * @returns tekst daty
+ */
+export function dataEwi(data: Date): string {
+  return `${String(data.getDate()).padStart(2, '0')}-${String(data.getMonth() + 1).padStart(2, '0')}-${data.getFullYear()}`;
+}
+
+/**
+ * Data w formacie „RRRR-MM-DD” – miejsca EWI, których nie objęła zmiana formatu 01.12.2026: komunikat i lista planów
+ * generowania; okres w nazwie pliku raportu ad hoc (niepotwierdzone). Liczona z daty lokalnej, bez przesunięcia strefy.
  * @param data - data
  * @returns tekst daty
  */
@@ -95,6 +106,6 @@ export class KalendarzComponent {
    */
   async ustaw(data: Date): Promise<void> {
     await this.kliknijDzien(data);
-    await expect(this.pole).toHaveValue(dataIso(data));
+    await expect(this.pole).toHaveValue(dataEwi(data));
   }
 }

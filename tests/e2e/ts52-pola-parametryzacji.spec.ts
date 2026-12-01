@@ -1,4 +1,4 @@
-import { dataIso } from '../../src/components/kalendarz.component';
+import { dataEwi } from '../../src/components/kalendarz.component';
 import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
 import { dataZaDni, zbudujNumeryTestowe } from '../../src/data/builders/zgloszenie.builder';
 import * as ts52Dane from '../../src/data/json/ts52-pola-parametryzacji.json';
@@ -6,12 +6,7 @@ import { Rola } from '../../src/data/rola';
 import { TAGI } from '../../src/data/tagi';
 import type { DaneTs52 } from '../../src/data/types/pola.types';
 import { expect, test } from '../../src/fixtures';
-import {
-  przejmij,
-  przejmijIOtworzParametryzacje,
-  zlozUtworzenieJt,
-  zlozUtworzenieTypu,
-} from '../../src/flows/obieg-zgloszenia.flow';
+import { przejmijIOtworzParametryzacje, zlozUtworzenieJt } from '../../src/flows/obieg-zgloszenia.flow';
 import type { DashboardPage } from '../../src/pages/dashboard.page';
 import { type ParametryzacjaPage, PoleParametryzacji, RekordParametryzacji } from '../../src/pages/parametryzacja.page';
 
@@ -144,44 +139,6 @@ test.describe(
     );
 
     test(
-      'TC-374 Wartości stałe Pionu',
-      { tag: ['@TC-374', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
-      async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION);
-
-        // Arrange
-        const stale = dane.tc374;
-        const zglaszajacy = await dashboardRoli(Rola.Administrator);
-        const { adres } = await zlozUtworzenieTypu(
-          zglaszajacy,
-          stale.typKafelka,
-          dane.nowaJednostka,
-          zgloszeniaDoWycofania,
-          'TC-374',
-          false,
-        );
-        const podglad = await przejmij(dashboardPage, adres);
-        await podglad.zaakceptujUtworzenie();
-
-        // Act
-        const parametryzacja = await podglad.otworzParametryzacje();
-
-        // Assert
-        await expect(parametryzacja.pole(PoleParametryzacji.PsJednostkiNadrzednej)).toHaveValue(stale.psNadrzednej);
-        await expect(parametryzacja.pole(PoleParametryzacji.OzsiNadrzednej)).toHaveValue(stale.ozsiNadrzednej);
-        await expect(parametryzacja.pole(PoleParametryzacji.KodRegionu).locator('option:checked')).toHaveText(/^Y\b/);
-        await expect(parametryzacja.pole(PoleParametryzacji.RegionOzsi)).toHaveValue(stale.regionOzsi);
-        await expect(parametryzacja.pole(PoleParametryzacji.NumerRegionu).locator('option:checked')).toHaveText(
-          stale.numerRegionu,
-        );
-        await expect(parametryzacja.pole(PoleParametryzacji.RodzajMpk).locator('option:checked')).toHaveText(/^W\b/);
-        await expect(parametryzacja.pole(PoleParametryzacji.NumerRozliczeniowy).locator('option:checked')).toHaveText(
-          stale.numerRozliczeniowy,
-        );
-      },
-    );
-
-    test(
       'TC-375 Numery rozliczeniowe wg typu',
       {
         tag: [
@@ -231,7 +188,7 @@ test.describe(
 
         // Assert
         await expect(parametryzacja.pole(PoleParametryzacji.WazneOd)).toHaveValue(
-          new RegExp(`^${dataIso(dataZaDni(0))}`),
+          new RegExp(`^${dataEwi(dataZaDni(0))}`),
         );
         await expect(parametryzacja.pole(PoleParametryzacji.WazneDo)).toHaveValue(new RegExp(`^${dane.wazneDo}`));
       },

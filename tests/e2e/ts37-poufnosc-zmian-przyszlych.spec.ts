@@ -1,4 +1,4 @@
-import { dataIso } from '../../src/components/kalendarz.component';
+import { dataEwi } from '../../src/components/kalendarz.component';
 import { JEDNO_KONTO_UZYTKOWNIKA } from '../../src/data/blokady';
 import { dataZaDni } from '../../src/data/builders/zgloszenie.builder';
 import * as ts37Dane from '../../src/data/json/ts37-poufnosc-zmian-przyszlych.json';
@@ -49,7 +49,7 @@ test.describe(
         // Assert
         await expect(podglad.status(StatusZgloszenia.Zakonczone)).toBeVisible();
         await expect(podglad.daneZgloszenia).toContainText(
-          podglad.wzorzecPola(dane.etykietaZmianaObowiazujeOd, dataIso(dataZaDni(dane.dniDoZmiany))),
+          podglad.wzorzecPola(dane.etykietaZmianaObowiazujeOd, dataEwi(dataZaDni(dane.dniDoZmiany))),
         );
         const wiersz = podglad.wierszZmianyPola(dane.poleNazwyWPodgladzie);
         await expect(wiersz).toHaveCount(1);

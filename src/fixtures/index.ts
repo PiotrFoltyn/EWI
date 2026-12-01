@@ -14,7 +14,7 @@ import { Rola } from '../data/rola';
 import { DashboardPage } from '../pages/dashboard.page';
 import { EtykietaPola } from '../pages/karta-jednostki.page';
 import { LoginPage } from '../pages/login.page';
-import { PodgladZgloszeniaPage } from '../pages/podglad-zgloszenia.page';
+import { PodgladZgloszeniaPage, StatusZgloszenia } from '../pages/podglad-zgloszenia.page';
 import { PoleZmiany } from '../pages/zgloszenie.page';
 
 /** Opcje ustawiane per scenariusz przez `test.use(...)`. */
@@ -109,6 +109,23 @@ async function zalogujIZapiszSesje(browser: Browser, rola: Rola, workerInfo: Wor
     await kontekst.close();
   }
   return sciezka;
+}
+
+/** Statusy, po których zgłoszenia nie trzeba już zamykać. */
+const STATUSY_KONCOWE = [StatusZgloszenia.Wycofane, StatusZgloszenia.Zakonczone, StatusZgloszenia.Odrzucone];
+
+/**
+ * Czy zgłoszenie na załadowanym podglądzie ma status końcowy (wycofane, zakończone, odrzucone).
+ * @param podglad - załadowany podgląd zgłoszenia
+ * @returns `true`, gdy zgłoszenie jest zamknięte
+ */
+async function maStatusKoncowy(podglad: PodgladZgloszeniaPage): Promise<boolean> {
+  for (const status of STATUSY_KONCOWE) {
+    if (await podglad.status(status).isVisible()) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -260,6 +277,7 @@ export const test = base.extend<FixturesEwi, OpcjeEwi & FixturesWorkeraEwi>({
         // Przejętego zgłoszenia zgłaszający nie wycofa – Administrator najpierw zwraca je do poprawy.
         for (const rola of [Rola.Administrator, Rola.UzytkownikPodstawowy]) {
           const kontekst = await browser.newContext(opcjeKontekstu(testInfo, await sesjaInnejRoli(rola)));
+          let zamkniete: boolean;
           try {
             const page = await kontekst.newPage();
             await page.goto(adres);
@@ -277,8 +295,14 @@ export const test = base.extend<FixturesEwi, OpcjeEwi & FixturesWorkeraEwi>({
             if (await podglad.przyciskWycofaj.isVisible()) {
               await podglad.wycofaj(KOMENTARZ_WYCOFANIA);
             }
+            zamkniete = await maStatusKoncowy(podglad);
           } finally {
             await kontekst.close();
+          }
+          // Zgłoszenie Administratora (P-38) jest zamknięte już po jego kroku – Użytkownik podstawowy cudzego
+          // zgłoszenia w ogóle nie widzi („Nie znaleziono zgłoszenia”).
+          if (zamkniete) {
+            break;
           }
         }
       }

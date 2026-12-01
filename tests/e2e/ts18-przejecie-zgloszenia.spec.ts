@@ -1,4 +1,4 @@
-import { dataIso, dataPl } from '../../src/components/kalendarz.component';
+import { dataEwi, dataPl } from '../../src/components/kalendarz.component';
 import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts18Dane from '../../src/data/json/ts18-przejecie-zgloszenia.json';
 import { Rola } from '../../src/data/rola';
@@ -173,7 +173,7 @@ test.describe(
         const wpisPrzejecia = podglad
           .wierszeHistorii(StatusZgloszenia.WRealizacji)
           .filter({ hasText: loginAdministratora })
-          .filter({ hasText: dataIso(dataZaDni(0)) });
+          .filter({ hasText: dataEwi(dataZaDni(0)) });
         await expect(wpisPrzejecia).toHaveCount(1);
       },
     );

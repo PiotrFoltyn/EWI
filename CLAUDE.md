@@ -27,6 +27,7 @@ Stos: `@playwright/test` + TypeScript (strict, CommonJS), ESLint, Prettier.
 - `src/fixtures` – `test` z opcją `rola`, logowaniem, `dashboardPage` i `zgloszeniaDoWycofania` (sprzątanie zgłoszeń po teście)
 - `src/data/builders` – unikalne dane (data i godzina) tworzonych rekordów; `src/data/json` – dane stałe scenariuszy; `src/data/types` – ich interfejsy; `src/data/tagi.ts` – tagi
 - `tests/e2e/tsXX-<nazwa>.spec.ts` – jeden plik = jeden scenariusz; wszystkie scenariusze płasko w `tests/e2e` (bez podfolderów obszarów)
+- `tests/zablokowane-p38/` – przypadki, w których Administrator zgłasza utworzenie / zmianę / likwidację KOC, SJO lub Pionu. Ustalenie 01.12.2026: Administrator tego nie może (aksjomat, nie defekt). Folder jest kompilowany i lintowany, ale poza `testMatch` (nie jest uruchamiany). Scenariusz częściowo zablokowany ma plik o tej samej nazwie w obu folderach. Nowe takie przypadki trafiają od razu tutaj.
 
 ## Zasady
 

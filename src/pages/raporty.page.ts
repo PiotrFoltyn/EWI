@@ -138,7 +138,7 @@ export class RaportyPage extends BasePage {
     this.ostatniRaportAdHoc = this.sekcjaAdHoc.getByText(/^Ostatni raport ad hoc/);
     this.przyciskPobierzAdHoc = this.sekcjaAdHoc.getByRole('button', { name: 'Pobierz', exact: true });
     this.statusGenerowaniaAdHoc = this.sekcjaAdHoc.getByText(/^Raport ad hoc jest generowany/);
-    this.stanNaDzien = main.getByText(/^Stan na dzień: \d{4}-\d{2}-\d{2}$/).first();
+    this.stanNaDzien = main.getByText(/^Stan na dzień: \d{2}-\d{2}-\d{4}$/).first();
     this.tytulStatystyk = main.getByText('Statystyki zdarzeń parametryzacyjnych', { exact: true });
     // Sekcja bez roli – najgłębszy kontener z tytułem i licznikiem „Razem zdarzeń”.
     this.sekcjaStatystyk = main
