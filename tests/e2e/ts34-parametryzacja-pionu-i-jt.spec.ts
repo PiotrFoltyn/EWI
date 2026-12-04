@@ -1,4 +1,4 @@
-import { DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
+import { DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW } from '../../src/data/blokady';
 import { zbudujNumeryTestowe } from '../../src/data/builders/zgloszenie.builder';
 import * as ts34Dane from '../../src/data/json/ts34-parametryzacja-pionu-i-jt.json';
 import { Rola } from '../../src/data/rola';
@@ -16,7 +16,7 @@ import { StatusZgloszenia } from '../../src/pages/podglad-zgloszenia.page';
 
 const dane: DaneTs34 = ts34Dane;
 
-// Administrator (P-38): parametryzuje, zgłasza JT i akceptuje koszty (koszty zablokowane defektem). Przypadki Pionu
+// Administrator (P-38): parametryzuje, zgłasza JT i akceptuje koszty (decyzja kosztowa – defekt, adnotacja `defekt`). Przypadki Pionu
 // (TC-244, TC-245) – `tests/zablokowane-p38`.
 test.use({ rola: Rola.Administrator });
 
@@ -39,17 +39,16 @@ test.describe(
       'TC-246 JT kosztowa – rodzaj MPK W',
       {
         tag: ['@TC-246', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
-        annotation: {
-          type: 'założenie',
-          description:
-            'Akceptację kosztów pokazuje karta / historia z loginem akceptującego (jak TS_19 / TC-135) – niezweryfikowane.',
-        },
+        annotation: [
+          DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW,
+          {
+            type: 'założenie',
+            description:
+              'Akceptację kosztów pokazuje karta / historia z loginem akceptującego (jak TS_19 / TC-135) – niezweryfikowane.',
+          },
+        ],
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
-        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
-
         // Arrange
         const uzytkownik = await dashboardRoli(Rola.Administrator);
         const { adres } = await zlozUtworzenieJt(uzytkownik, dane.nowaJednostka, zgloszeniaDoWycofania, 'TC-246', true);
@@ -96,8 +95,6 @@ test.describe(
         ],
       },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
         // Arrange
         const { adres } = await zlozUtworzenieJt(
           dashboardPage,

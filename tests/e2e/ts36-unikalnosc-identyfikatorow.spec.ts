@@ -1,4 +1,3 @@
-import { DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
 import {
   dataZaDni,
   zbudujDaneZgloszenia,
@@ -70,8 +69,6 @@ test.describe(
       'TC-253 MPK już używany przez inną jednostkę',
       { tag: ['@TC-253', TAGI.priorytet.wysoki, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
         // Arrange
         const parametryzacja = await parametryzacjaNowejJt(dashboardPage, zgloszeniaDoWycofania, 'TC-253');
         await parametryzacja.wpiszNumery({ ...zbudujNumeryTestowe(), jo1: dane.istniejaca.jo1 });
@@ -96,8 +93,6 @@ test.describe(
         },
       },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
         // Arrange
         const rejestr = await dashboardPage.otworzRejestrJednostek();
         await rejestr.filtry.ustaw(dane.filtryZlikwidowanejJt);
@@ -119,8 +114,6 @@ test.describe(
       'TC-255 O-ZSI już używany',
       { tag: ['@TC-255', TAGI.priorytet.wysoki, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
         // Arrange
         const parametryzacja = await parametryzacjaNowejJt(dashboardPage, zgloszeniaDoWycofania, 'TC-255');
         await parametryzacja.wpiszNumery({ ...zbudujNumeryTestowe(), ozsi: dane.istniejaca.ozsi });
@@ -138,8 +131,6 @@ test.describe(
       'TC-256 PS jednostki głównej już używany',
       { tag: ['@TC-256', TAGI.priorytet.wysoki, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
         // Arrange
         const parametryzacja = await parametryzacjaNowejJt(dashboardPage, zgloszeniaDoWycofania, 'TC-256');
         await parametryzacja.wpiszNumery(zbudujNumeryTestowe());
@@ -166,8 +157,6 @@ test.describe(
           },
         },
         async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-          test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
           // Arrange
           const ps = zbudujNumeryPs()[format.klucz];
           const parametryzacja = await parametryzacjaNowejJt(dashboardPage, zgloszeniaDoWycofania, format.id);
@@ -193,8 +182,6 @@ test.describe(
       'TC-260 PS w niedozwolonym formacie 5 cyfr',
       { tag: ['@TC-260', TAGI.priorytet.sredni, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, '@P-44'] },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
         // Arrange
         const parametryzacja = await parametryzacjaNowejJt(dashboardPage, zgloszeniaDoWycofania, 'TC-260');
         await parametryzacja.wpiszNumery(zbudujNumeryTestowe());
@@ -222,8 +209,6 @@ test.describe(
         ],
       },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
         // Arrange
         const parametryzacja = await parametryzacjaNowejJt(dashboardPage, zgloszeniaDoWycofania, 'TC-261');
         await parametryzacja.wpiszNumery({ ...zbudujNumeryTestowe(), jo1: dane.jo1Niepelny });
@@ -243,8 +228,6 @@ test.describe(
       'TC-262 Pierwszy znak O-ZSI różny od MPK',
       { tag: ['@TC-262', TAGI.priorytet.sredni, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, '@P-43'] },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
-
         // Arrange
         const parametryzacja = await parametryzacjaNowejJt(dashboardPage, zgloszeniaDoWycofania, 'TC-262');
         const numery = zbudujNumeryTestowe();

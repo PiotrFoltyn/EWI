@@ -1,4 +1,4 @@
-import { DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
+import { DO_AUTOMATYZACJI } from '../../src/data/blokady';
 import * as ts54Dane from '../../src/data/json/ts54-odtworzenie-plikow.json';
 import { Rola } from '../../src/data/rola';
 import { TAGI } from '../../src/data/tagi';
@@ -55,7 +55,8 @@ test.describe(
       'TC-395 Nowa jednostka w pliku w układzie wzorca',
       { tag: ['@TC-395', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       () => {
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
+        // TODO [ZAŁOŻENIE]: JT utworzona i zakończona w EWI, wygenerowany plik zawiera jej wiersz w układzie wzorca.
+        test.fixme(true, DO_AUTOMATYZACJI);
       },
     );
 

@@ -26,7 +26,7 @@ test.describe.configure({ mode: 'default', timeout: 240_000 });
 const ZALOZENIE_AKCEPTUJACEGO = {
   type: 'założenie',
   description:
-    'Ekran i akcje akceptującego koszty z [FIG] („Zgłoszenia otwarte”, „Pobierz do obsługi”, „Akceptuj koszty”, „Odrzuć”, okno „Zaakceptować koszty?”) – niezweryfikowane na dev. P-38: zgłasza i akceptuje Administrator; dev 25.11.2026 – Administrator nie ma decyzji kosztowej (defekt, fixme).',
+    'Ekran i akcje akceptującego koszty z [FIG] („Zgłoszenia otwarte”, „Pobierz do obsługi”, „Akceptuj koszty”, „Odrzuć”, okno „Zaakceptować koszty?”) – niezweryfikowane na dev. P-38: zgłasza i akceptuje Administrator; dev 25.11.2026 i 01.12.2026 – Administrator nie ma decyzji kosztowej (defekt, test celowo czerwony).',
 };
 
 /** Zgłoszenie utworzenia JT kosztowej czekające na akceptację kosztów. */
@@ -62,11 +62,9 @@ test.describe(
       'TC-226 Pobranie zgłoszenia do obsługi przez akceptującego',
       {
         tag: ['@TC-226', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
-        annotation: ZALOZENIE_AKCEPTUJACEGO,
+        annotation: [DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW, ZALOZENIE_AKCEPTUJACEGO],
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
-
         // Arrange
         const { adres, nazwaPelna, uzasadnienieKosztow, akceptujacy } = await zgloszenieWAkceptacji(
           dashboardRoli,
@@ -98,6 +96,7 @@ test.describe(
           TAGI.kwalifikacja.regresja,
         ],
         annotation: [
+          DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW,
           ZALOZENIE_AKCEPTUJACEGO,
           {
             type: 'założenie',
@@ -107,8 +106,6 @@ test.describe(
         ],
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
-
         // Arrange
         const { adres, nazwaPelna, akceptujacy } = await zgloszenieWAkceptacji(
           dashboardRoli,
@@ -143,11 +140,9 @@ test.describe(
       'TC-228 Odrzucenie kosztów zgłoszenia utworzenia JT',
       {
         tag: ['@TC-228', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
-        annotation: ZALOZENIE_AKCEPTUJACEGO,
+        annotation: [DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW, ZALOZENIE_AKCEPTUJACEGO],
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
-
         // Arrange
         const { adres, nazwaPelna, uzytkownik, akceptujacy } = await zgloszenieWAkceptacji(
           dashboardRoli,
@@ -198,11 +193,9 @@ test.describe(
       'TC-230 Decyzja akceptującego jest nieodwracalna',
       {
         tag: ['@TC-230', TAGI.priorytet.sredni, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e],
-        annotation: ZALOZENIE_AKCEPTUJACEGO,
+        annotation: [DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW, ZALOZENIE_AKCEPTUJACEGO],
       },
       async ({ dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
-
         // Arrange
         const { adres, akceptujacy } = await zgloszenieWAkceptacji(dashboardRoli, zgloszeniaDoZamkniecia, 'TC-230');
         const podglad = await akceptujacy.otworzZgloszenie(adres);

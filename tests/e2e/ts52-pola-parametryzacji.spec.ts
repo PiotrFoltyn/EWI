@@ -1,5 +1,5 @@
 import { dataEwi } from '../../src/components/kalendarz.component';
-import { DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
+import { DO_AUTOMATYZACJI } from '../../src/data/blokady';
 import { dataZaDni, zbudujNumeryTestowe } from '../../src/data/builders/zgloszenie.builder';
 import * as ts52Dane from '../../src/data/json/ts52-pola-parametryzacji.json';
 import { Rola } from '../../src/data/rola';
@@ -11,9 +11,6 @@ import type { DashboardPage } from '../../src/pages/dashboard.page';
 import { type ParametryzacjaPage, PoleParametryzacji, RekordParametryzacji } from '../../src/pages/parametryzacja.page';
 
 const dane: DaneTs52 = ts52Dane;
-
-const DEFEKT_OZSI_NADRZEDNEJ =
-  'Defekt: O-ZSI jednostki nadrzędnej (rzeczywistej i wg nowej typologii) nie podstawia się z wpisanego O-ZSI (dev 25.11.2026). Po poprawce usuń fixme.';
 
 test.use({ rola: Rola.Administrator });
 
@@ -113,15 +110,8 @@ test.describe(
       'TC-373 PS i O-ZSI jednostki nadrzędnej dla KOC i JT',
       {
         tag: ['@TC-373', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja],
-        annotation: {
-          type: 'defekt',
-          description:
-            'Dev 23.11 i 25.11.2026: po wpisaniu O-ZSI pola „Identyfikator O-ZSI jednostki nadrzędnej (rzeczywistej)” i „Jednostka nadrzędna O-ZSI wg nowej typologii” pozostają puste – plik pól i TC-373: = wpisany O-ZSI. „PS jednostki nadrzędnej” = Nr PS działa. Test pominięty (fixme) do czasu poprawki.',
-        },
       },
       async ({ dashboardPage, zgloszeniaDoWycofania }) => {
-        test.fixme(true, DEFEKT_OZSI_NADRZEDNEJ);
-
         // Arrange
         const { ozsi } = zbudujNumeryTestowe();
         const parametryzacja = await parametryzacjaJt(dashboardPage, zgloszeniaDoWycofania);
@@ -262,8 +252,8 @@ test.describe(
       'TC-379 Zakończenie bez O-ZSI jednostki statystycznej',
       { tag: ['@TC-379', TAGI.priorytet.sredni, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e] },
       () => {
-        // TODO [ZAŁOŻENIE]: po poprawce – zapis bez O-ZSI statystycznej i „Zakończ” (`PodgladZgloszeniaPage.sprobujZakonczyc`).
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
+        // TODO [ZAŁOŻENIE]: zapis bez O-ZSI statystycznej i „Zakończ” (`PodgladZgloszeniaPage.sprobujZakonczyc`).
+        test.fixme(true, DO_AUTOMATYZACJI);
       },
     );
 
@@ -272,10 +262,8 @@ test.describe(
       'TC-380 Wyróżnienie zmienianych pól na ekranie zmiany',
       { tag: ['@TC-380', TAGI.priorytet.wysoki, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       () => {
-        test.fixme(
-          true,
-          `Dev 23.11.2026: ekran „Zmiana danych” pokazuje tylko zmieniane pola (obecna i nowa wartość, „Tylko zmieniane pola”) – bez pełnego widoku rekordów z wyróżnieniem. ${DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION}`,
-        );
+        // TODO [ZAŁOŻENIE]: ekran „Zmiana danych” – pełny widok rekordów z wyróżnieniem zmienianych pól (dev 23.11.2026: tylko zmieniane pola).
+        test.fixme(true, DO_AUTOMATYZACJI);
       },
     );
   },

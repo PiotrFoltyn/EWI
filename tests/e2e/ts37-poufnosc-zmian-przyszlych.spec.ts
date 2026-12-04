@@ -86,10 +86,8 @@ test.describe(
       'TC-267 Rola podstawowa nie widzi jednostki przyszłej',
       { tag: ['@TC-267', TAGI.priorytet.wysoki, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, TAGI.kwalifikacja.regresja] },
       () => {
-        test.fixme(
-          true,
-          'Dev 23.11.2026: „Data utworzenia” na formularzu utworzenia jest zablokowana (zawsze dziś – TS_28 / TC-360), a zakończenie utworzenia blokuje defekt zapisu parametryzacji – nie da się przygotować jednostki przyszłej. Wymaga też drugiego konta „Użytkownik podstawowy”.',
-        );
+        // TODO [ZAŁOŻENIE]: jednostka z datą utworzenia jutro (utworzenie + parametryzacja + „Zakończ”), sprawdzenie drugim kontem roli podstawowej.
+        test.fixme(true, JEDNO_KONTO_UZYTKOWNIKA);
       },
     );
 

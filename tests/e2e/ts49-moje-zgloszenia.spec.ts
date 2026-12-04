@@ -1,4 +1,4 @@
-import { DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
+import { DO_AUTOMATYZACJI } from '../../src/data/blokady';
 import * as ts49Dane from '../../src/data/json/ts49-moje-zgloszenia.json';
 import { Rola } from '../../src/data/rola';
 import { TAGI } from '../../src/data/tagi';
@@ -155,7 +155,7 @@ test.describe(
       () => {
         // TODO [ZAŁOŻENIE]: zgłoszenie utworzenia JT zakończone parametryzacją (TS_34 / TC-247) – podgląd z MPK, PS, O-ZSI
         // i linkiem do karty jednostki.
-        test.fixme(true, DEFEKT_ZAPISU_PARAMETRYZACJI);
+        test.fixme(true, DO_AUTOMATYZACJI);
       },
     );
   },

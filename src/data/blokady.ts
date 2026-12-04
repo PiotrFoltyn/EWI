@@ -18,10 +18,14 @@ export const DEFEKT_ADMINISTRATOR_UTWORZENIE_KOC_SJO_PION =
 /**
  * P-38 + zasada „domyślnie konto Administratora”: decyzję kosztową podejmuje Administrator. Dev 25.11.2026
  * (zgłoszenie 166): na zgłoszeniu w „Akceptacji kosztów” Administrator ma tylko „Przejmij”, a po przejęciu – żadnej
- * akcji („Akceptacja kosztów: Oczekuje na decyzję”).
+ * akcji („Akceptacja kosztów: Oczekuje na decyzję”). Potwierdzone 01.12.2026 (zgłoszenie 452, TS_15 / TC-102).
+ * Decyzja 01.12.2026: przypadki bez `fixme` – celowo czerwone z adnotacją `defekt` do czasu poprawki.
  */
-export const DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW =
-  'Defekt (P-38): Administrator nie podejmie decyzji kosztowej – na zgłoszeniu w „Akceptacji kosztów” ma tylko „Przejmij”, po przejęciu brak „Akceptuj koszty” / „Odrzuć” (dev 25.11.2026, zgłoszenie 166). Po poprawce usuń fixme.';
+export const DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW = {
+  type: 'defekt',
+  description:
+    'Defekt (P-38): Administrator nie podejmie decyzji kosztowej – na zgłoszeniu w „Akceptacji kosztów” ma tylko „Przejmij”, po przejęciu brak „Pobierz do obsługi” / „Akceptuj koszty” / „Odrzuć” („Akceptacja kosztów: Oczekuje na decyzję”; dev 25.11.2026 – zgłoszenie 166, potwierdzone 01.12.2026 – zgłoszenie 452). Test celowo czerwony do czasu poprawki; każdy przebieg zostawia na dev zgłoszenie w „Akceptacji kosztów” (blokuje JT).',
+};
 
 export const BRAK_KONTA_AKCEPTUJACEGO =
   'Brak konta „Akceptujący koszty” na dev – uzupełnij EWI_AKCEPTUJACY_KOSZTY_* w .env.';
@@ -44,3 +48,10 @@ export const BRAK_INTEGRACJI_SAP =
 
 export const ZAKAZ_WYSYLKI_ZEWNETRZNEJ =
   'Testy nie wysyłają niczego do systemów zewnętrznych (CLAUDE.md) – wysyłka na skrzynkę Alnovy weryfikowana manualnie na skrzynce testowej.';
+
+/**
+ * Przypadki, które dotąd blokował defekt i mają tylko zaślepkę (bez kroków). Ustalenie 01.12.2026: w aplikacji nie ma
+ * już defektów – `fixme` zostaje wyłącznie dlatego, że kroków nie zautomatyzowano (bez nich test byłby fałszywie zielony).
+ */
+export const DO_AUTOMATYZACJI =
+  'Do zautomatyzowania: defekt blokujący przypadek uznany za poprawiony (01.12.2026), kroki przypadku jeszcze nie zaimplementowane.';

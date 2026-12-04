@@ -1,11 +1,11 @@
-import { BRAK_INTEGRACJI_SAP, DEFEKT_ZAPISU_PARAMETRYZACJI } from '../../src/data/blokady';
+import { BRAK_INTEGRACJI_SAP, DO_AUTOMATYZACJI } from '../../src/data/blokady';
 import { Rola } from '../../src/data/rola';
 import { TAGI } from '../../src/data/tagi';
 import { test } from '../../src/fixtures';
 
 test.use({ rola: Rola.Administrator });
 
-/** Przypadki TS_45 – BAPI opcjonalne (P-30 wstrzymane); tryb ręczny (TC-323) blokuje defekt parametryzacji. */
+/** Przypadki TS_45 – BAPI opcjonalne (P-30 wstrzymane); tryb ręczny (TC-323) – do zautomatyzowania. */
 const PRZYPADKI = [
   {
     id: 'TC-319',
@@ -45,9 +45,9 @@ const PRZYPADKI = [
     priorytet: TAGI.priorytet.wysoki,
     rodzaj: TAGI.rodzaj.pozytywny,
     regresja: true,
-    // TODO [ZAŁOŻENIE]: po poprawce – zgłoszenie utworzenia JT (Administrator), parametryzacja, „Zakończ” z oknem
+    // TODO [ZAŁOŻENIE]: zgłoszenie utworzenia JT (Administrator), parametryzacja, „Zakończ” z oknem
     // potwierdzenia (`PodgladZgloszeniaPage.zakonczUtworzenie`) i wpis historii o ręcznym wykonaniu w SAP.
-    powod: DEFEKT_ZAPISU_PARAMETRYZACJI,
+    powod: DO_AUTOMATYZACJI,
   },
   {
     id: 'TC-324',

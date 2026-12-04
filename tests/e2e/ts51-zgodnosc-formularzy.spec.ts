@@ -1,3 +1,4 @@
+import { DO_AUTOMATYZACJI } from '../../src/data/blokady';
 import * as path from 'node:path';
 import { zbudujDaneUtworzenia } from '../../src/data/builders/zgloszenie.builder';
 import * as ts51Dane from '../../src/data/json/ts51-zgodnosc-formularzy.json';
@@ -17,9 +18,6 @@ test.use({ rola: Rola.Administrator });
 test.describe.configure({ timeout: 180_000 });
 
 const KATALOG_PLIKOW = path.join(__dirname, '../../src/data/pliki');
-
-const DEFEKT_DATY_UTWORZENIA_W_ZMIANIE =
-  'Defekt: formularz zmiany nie pozwala zmienić „Data utworzenia” (plik pól – pozwala), dev 25.11.2026. Po poprawce usuń fixme.';
 
 const ZALOZENIE_PROCESU = {
   type: 'założenie',
@@ -87,18 +85,11 @@ test.describe(
           {
             type: 'założenie',
             description:
-              'Administrator (P-38) nie zgłasza zmiany KOC/SJO/Pion (defekt) – lista pól sprawdzana na formularzu zmiany JT (ten sam formularz, plik pól ma wspólną kolumnę „Zmiana danych jednostki”). Formularz z karty („Zgłoś zmianę”, P-70 pkt 3), bez wysyłki.',
-          },
-          {
-            type: 'defekt',
-            description:
-              'Dev 23.11 i 25.11.2026: „Wybierz co zmieniasz” nie zawiera „Data utworzenia” – plik pól (kolumna „Zmiana danych jednostki”) i TC-365 ją wymieniają. Test pominięty (fixme) do czasu poprawki.',
+              'Administrator nie zgłasza zmiany KOC/SJO/Pion (ustalenie P-38, 01.12.2026) – lista pól sprawdzana na formularzu zmiany JT (ten sam formularz, plik pól ma wspólną kolumnę „Zmiana danych jednostki”). Formularz z karty („Zgłoś zmianę”, P-70 pkt 3), bez wysyłki.',
           },
         ],
       },
       async ({ dashboardPage }) => {
-        test.fixme(true, DEFEKT_DATY_UTWORZENIA_W_ZMIANIE);
-
         // Arrange
         const karta = await (
           await dashboardPage.otworzRejestrJednostek()
@@ -128,10 +119,8 @@ test.describe(
       'TC-366 Zmiana daty utworzenia jednostki',
       { tag: ['@TC-366', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e] },
       () => {
-        test.fixme(
-          true,
-          'Dev 23.11.2026: formularz zmiany nie ma pola „Data utworzenia” w „Wybierz co zmieniasz” (TC-365).',
-        );
+        // TODO [ZAŁOŻENIE]: zmiana „Data utworzenia” formularzem zmiany (pole z TC-365) i sprawdzenie podglądu.
+        test.fixme(true, DO_AUTOMATYZACJI);
       },
     );
 

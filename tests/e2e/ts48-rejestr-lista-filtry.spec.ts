@@ -1,3 +1,4 @@
+import { DO_AUTOMATYZACJI } from '../../src/data/blokady';
 import { KolumnaJednostki } from '../../src/components/tabela-jednostek.component';
 import * as ts48Dane from '../../src/data/json/ts48-rejestr-lista-filtry.json';
 import { Rola } from '../../src/data/rola';
@@ -171,10 +172,8 @@ test.describe(
       'TC-344 Wyszukiwanie po PS w formacie 6 cyfr',
       { tag: ['@TC-344', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e, '@BR-NUM-06'] },
       () => {
-        test.fixme(
-          true,
-          'Brak jednostki z 6-cyfrowym PS na dev – utworzenie blokuje defekt zapisu parametryzacji (TS_36 / TC-258).',
-        );
+        // TODO [ZAŁOŻENIE]: JT z 6-cyfrowym PS (utworzenie + parametryzacja, TS_36 / TC-258) i wyszukanie w Rejestrze po PS.
+        test.fixme(true, DO_AUTOMATYZACJI);
       },
     );
 

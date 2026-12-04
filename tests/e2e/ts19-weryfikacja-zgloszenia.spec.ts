@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises';
 import { DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW } from '../../src/data/blokady';
+import { readFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { dataEwi } from '../../src/components/kalendarz.component';
 import { dataZaDni, zbudujDaneZgloszenia } from '../../src/data/builders/zgloszenie.builder';
@@ -289,15 +289,16 @@ test.describe(
       'TC-135 Informacja o akceptacji kosztów na ekranie weryfikacji',
       {
         tag: ['@TC-135', TAGI.priorytet.sredni, TAGI.rodzaj.pozytywny, TAGI.warstwa.e2e],
-        annotation: {
-          type: 'założenie',
-          description:
-            'Dev 23.11.2026 (zgłoszenie po akceptacji kosztów): sekcja „Koszty i akceptacja” pokazuje „Akceptacja kosztów: Zaakceptowano”, a akceptującego i datę – „Historia zgłoszenia” (zdarzenie „Akceptacja kosztów → Zarejestrowane”). Komunikat „Koszty zaakceptowane” z [FIG] – do potwierdzenia.',
-        },
+        annotation: [
+          DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW,
+          {
+            type: 'założenie',
+            description:
+              'Dev 23.11.2026 (zgłoszenie po akceptacji kosztów): sekcja „Koszty i akceptacja” pokazuje „Akceptacja kosztów: Zaakceptowano”, a akceptującego i datę – „Historia zgłoszenia” (zdarzenie „Akceptacja kosztów → Zarejestrowane”). Komunikat „Koszty zaakceptowane” z [FIG] – do potwierdzenia.',
+          },
+        ],
       },
       async ({ dashboardPage, dashboardRoli, zgloszeniaDoZamkniecia }) => {
-        test.fixme(true, DEFEKT_ADMINISTRATOR_AKCEPTACJA_KOSZTOW);
-
         // Arrange
         // TODO [ZAŁOŻENIE]: zmiana przeznaczenia MPK (ewidencja kosztów „Tak”) i akceptacja kosztów przez Administratora (P-38) – po poprawce defektu.
         const { komunikat, statusAkceptacji } = dane.tc135;

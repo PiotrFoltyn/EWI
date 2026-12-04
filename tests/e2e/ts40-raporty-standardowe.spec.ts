@@ -1,3 +1,4 @@
+import { DO_AUTOMATYZACJI } from '../../src/data/blokady';
 import { dataEwi } from '../../src/components/kalendarz.component';
 import * as ts40Dane from '../../src/data/json/ts40-raporty-standardowe.json';
 import { Rola } from '../../src/data/rola';
@@ -182,10 +183,8 @@ test.describe(
       'TC-288 Raport nie zawiera jednostek przyszłych dla roli podstawowej',
       { tag: ['@TC-288', TAGI.priorytet.sredni, TAGI.rodzaj.negatywny, TAGI.warstwa.e2e, '@BR-BEZ-01'] },
       () => {
-        test.fixme(
-          true,
-          'Dev 23.11.2026: nie da się przygotować JT z jutrzejszą datą utworzenia – pole „Data utworzenia” zablokowane (TS_28 / TC-360), a zakończenie utworzenia blokuje defekt zapisu parametryzacji.',
-        );
+        // TODO [ZAŁOŻENIE]: JT z jutrzejszą datą utworzenia (utworzenie + parametryzacja + „Zakończ”), raport pobrany rolą podstawową bez tej JT.
+        test.fixme(true, DO_AUTOMATYZACJI);
       },
     );
 
