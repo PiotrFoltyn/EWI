@@ -13,11 +13,11 @@ export abstract class BasePage {
   }
 
   /**
-   * Standardowy ekran OutSystems `InvalidPermissions` („You don't have permissions to view this screen.”) –
-   * informacja o braku uprawnień na dev (P-04, TS_09 / TC-46).
+   * Standardowy ekran OutSystems `InvalidPermissions` („Nie masz uprawnień do wyświetlenia tego ekranu…”) –
+   * informacja o braku uprawnień na dev (P-04, TS_09 / TC-46). Aplikacja renderuje komunikat po polsku.
    */
   get komunikatBrakuUprawnien(): Locator {
-    return this.page.getByText("You don't have permissions to view this screen.");
+    return this.page.getByText('Nie masz uprawnień do wyświetlenia tego ekranu');
   }
 
   /** Sprawdza, że ekran został w pełni załadowany. */

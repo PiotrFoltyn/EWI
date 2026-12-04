@@ -34,5 +34,13 @@ export default defineConfig({
       testMatch: /e2e\/.*\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      // Analiza bezpieczeństwa (skill `analiza-bezpieczenstwa`). Osobny projekt, by kontrole aktywne nie uruchamiały
+      // się przy zwykłym przebiegu e2e. Uruchamianie: `npx playwright test --project=bezpieczenstwo`.
+      // Kontrole aktywne (tag `@aktywny`) wykonuj świadomie i po zgodzie – `--grep @aktywny`; pasywne: `--grep @pasywny`.
+      name: 'bezpieczenstwo',
+      testMatch: /bezpieczenstwo\/.*\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
 });

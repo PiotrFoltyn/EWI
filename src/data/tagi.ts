@@ -7,4 +7,10 @@ export const TAGI = {
   rodzaj: { pozytywny: '@pozytywny', negatywny: '@negatywny' },
   warstwa: { e2e: '@e2e', api: '@api' },
   kwalifikacja: { smoke: '@smoke', regresja: '@regresja' },
+  /**
+   * Bezpieczeństwo (projekt `bezpieczenstwo`, folder `tests/bezpieczenstwo`): `@bezpieczenstwo` na całym obszarze,
+   * `@pasywny` – kontrola bez tworzenia danych (można uruchamiać zawsze), `@aktywny` – kontrola modyfikująca stan dev
+   * (uruchamiana świadomie, po zgodzie; skill `analiza-bezpieczenstwa`).
+   */
+  bezpieczenstwo: { obszar: '@bezpieczenstwo', pasywny: '@pasywny', aktywny: '@aktywny' },
 } as const;

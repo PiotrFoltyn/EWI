@@ -146,8 +146,30 @@ Przypadki, które wymagają takich zgłoszeń od Administratora, są w folderze 
 | TS_51               | TC-362 – TC-364, TC-370 (formularze utworzenia KOC / SJO / Pionu) |
 | TS_52               | TC-374 (wartości stałe Pionu)                                     |
 
+## Analiza bezpieczeństwa (`tests/bezpieczenstwo`)
+
+Osobny projekt `bezpieczenstwo` w `playwright.config.ts` (testy pod `tests/bezpieczenstwo`), żeby kontrole – zwłaszcza aktywne – nie wchodziły w zwykły bieg e2e. Pełny proces: skill **analiza-bezpieczenstwa** (`.claude/skills/analiza-bezpieczenstwa`), zawsze po potwierdzeniu zgody na testy na dev.
+
+Uruchamianie:
+
+- `npx playwright test --project=bezpieczenstwo --grep @pasywny` – kontrole pasywne (obserwacja, bez tworzenia danych; można zawsze).
+- `npx playwright test --project=bezpieczenstwo --grep @aktywny` – kontrole aktywne (świadomie, po zgodzie; obecnie brak).
+
+**Uwaga:** `npm test` (bez `--project`) uruchamia oba projekty, więc objąłby też `bezpieczenstwo`. Dla kontroli pasywnych jest to nieszkodliwe; po dodaniu kontroli aktywnych zawężaj zwykły bieg do `--project=chromium` albo wykluczaj `--grep-invert @aktywny`.
+
+Prototyp (`bezp01-naglowki-cookies-dostep.spec.ts`, stan dev 04.12.2026):
+
+| Test  | Kontrola                                            | Wynik                                                                                                    |
+| ----- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| BZ-A1 | Dostęp Użytkownika podstawowego do `/EWI/Managment` | OK – ekran braku uprawnień (kontrola po stronie serwera działa).                                         |
+| BZ-E1 | Nagłówki bezpieczeństwa dokumentu                   | **Znalezisko (otwarte):** brak HSTS, CSP, X-Frame-Options/frame-ancestors, Referrer-Policy. `test.fail`. |
+| BZ-B1 | Flagi cookies sesji                                 | **Znalezisko (otwarte):** cookies `osVisit` / `osVisitor` bez flagi Secure. `test.fail`.                 |
+
+Otwarte znaleziska są oznaczone `test.fail` (adnotacja `znalezisko`) – przebieg jest zielony, dopóki luka istnieje, i stanie się czerwony po poprawce (sygnał do zdjęcia oznaczenia i opisania w raporcie). Pełny raport: skill `analiza-bezpieczenstwa` (szablon `szablon-raportu.md`).
+
 ## Założenia i otwarte punkty
 
+- **Język ekranu logowania (04.12.2026):** wbudowany ekran logowania OutSystems renderuje się po polsku (pola „Login” / „Hasło”, przycisk „Zaloguj”), a język zależy od `Accept-Language`. `LoginPage` używa polskich nazw, a fixture logowania (`sesjaRoli`) ustawia `locale` kontekstu jawnie (determinizm niezależny od systemu / CI). Komunikat braku uprawnień też jest po polsku („Nie masz uprawnień do wyświetlenia tego ekranu…”, `BasePage.komunikatBrakuUprawnien`).
 - **Zasada (25.11.2026): domyślnie konto Administratora.** Scenariusz lub przypadek, który nie sprawdza uprawnień roli, działa na Administratorze (P-38) – także gdy w arkuszu czynność wykonuje Użytkownik podstawowy, Zgłaszający KOC/SJO/Pion lub Akceptujący koszty. Domyślna rola fixture `rola` = Administrator. W obiegu wieloosobowym (zgłaszający ↔ obsługujący) zgłaszający to Administrator w osobnym kontekście (`dashboardRoli(Rola.Administrator)`). Inne role zostają tylko w przypadkach uprawnień: TS_09 / TC-46, TS_10 / TC-56, TS_12 / TC-70, TS_17 / TC-117 – TC-119, TS_18 / TC-129, TS_26, TS_27, TS_32 / TC-229, TC-232, TS_37, TS_38 / TC-272, TS_39 / TC-280, TS_40, TS_49 / TC-347, TC-348. Gdy Administrator nie ma funkcji z P-38 – `fixme` z defektem (`src/data/blokady.ts`).
 - **Format dat (01.12.2026):** dev wyświetla daty jako „DD-MM-RRRR” (pola dat z kalendarzem, podgląd i historia zgłoszenia, raporty: „Wygenerowano”, „Stan na dzień”, parametryzacja „Ważne od/do”; wcześniej „RRRR-MM-DD”) – w testach `dataEwi`. Bez zmian: komunikat i lista planów generowania („RRRR-MM-DD”, `dataIso`) oraz listy zgłoszeń na dashboardzie („DD.MM.RRRR”, `dataPl`). Okres w nazwie pliku raportu ad hoc (`dataIso`) – niepotwierdzony po zmianie.
 - Sprzątanie zgłoszeń (`zgloszeniaDoZamkniecia`): po kroku Administratora zgłoszenie w statusie końcowym (wycofane, zakończone, odrzucone) nie przechodzi do kroku Użytkownika podstawowego – zgłoszenia złożonego przez Administratora (P-38) Użytkownik podstawowy nie widzi („Nie znaleziono zgłoszenia”).

@@ -11,6 +11,7 @@ Stos: `@playwright/test` + TypeScript (strict, CommonJS), ESLint, Prettier.
 - `npx playwright test --grep "@TS_03"` – testy jednego scenariusza (tagi: `@TS_XX`, `@TC-XX`, `@P1`–`@P3`, `@smoke`, `@regresja`)
 - `npx playwright test --list` – lista testów bez uruchamiania
 - `npm run scenariusz -- TS_04` – przypadki testowe scenariusza z arkusza (Markdown)
+- `/analiza-bezpieczenstwa [obszar]` – analiza bezpieczeństwa EWI na dev (skill `analiza-bezpieczenstwa`)
 
 ## Środowisko
 

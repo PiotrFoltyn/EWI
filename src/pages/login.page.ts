@@ -12,9 +12,10 @@ export class LoginPage {
    * @param page - strona bez aktywnej sesji
    */
   constructor(readonly page: Page) {
-    this.poleLogin = page.getByRole('textbox', { name: 'Username' });
-    this.poleHaslo = page.getByRole('textbox', { name: 'Password' });
-    this.przyciskZaloguj = page.getByRole('button', { name: 'Login' });
+    // Nazwy pól zawierają gwiazdkę wymagania („Login*”, „Hasło*”) – dopasowanie po fragmencie, nie `exact`.
+    this.poleLogin = page.getByRole('textbox', { name: 'Login' });
+    this.poleHaslo = page.getByRole('textbox', { name: 'Hasło' });
+    this.przyciskZaloguj = page.getByRole('button', { name: 'Zaloguj' });
   }
 
   /** Otwiera ekran logowania i czeka na formularz. */

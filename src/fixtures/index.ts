@@ -99,7 +99,10 @@ const FILTRY_AKTYWNEJ_JT: UstawieniaFiltrow = { typJednostki: 'Jednostka technic
 async function zalogujIZapiszSesje(browser: Browser, rola: Rola, workerInfo: WorkerInfo): Promise<string> {
   const konto = pobierzKonto(rola);
   const sciezka = sciezkaStanuSesji(rola, workerInfo.parallelIndex);
-  const kontekst = await browser.newContext({ baseURL: workerInfo.project.use.baseURL });
+  // Locale ustawiamy jawnie – wbudowany ekran logowania OutSystems renderuje język wg `Accept-Language`,
+  // a polskie etykiety („Login”, „Hasło”, „Zaloguj”) muszą pasować niezależnie od ustawień systemu / CI.
+  const { baseURL, locale, timezoneId } = workerInfo.project.use;
+  const kontekst = await browser.newContext({ baseURL, locale, timezoneId });
   try {
     const loginPage = new LoginPage(await kontekst.newPage());
     await loginPage.goto();
