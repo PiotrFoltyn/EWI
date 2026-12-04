@@ -403,7 +403,7 @@ export class RaportyPage extends BasePage {
   kalendarz(indeksPola: number): KalendarzComponent {
     return new KalendarzComponent(
       this.page,
-      this.sekcjaAdHoc.getByRole('combobox', { name: 'YYYY-MM-DD' }).nth(indeksPola),
+      this.sekcjaAdHoc.getByRole('combobox', { name: 'Wybierz datę' }).nth(indeksPola),
     );
   }
 
